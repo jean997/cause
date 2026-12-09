@@ -76,6 +76,8 @@ test_that("cause() recovers a causal effect from simulated data", {
   expect_lt(cause_lfsr(res), 1e-4)
   expect_equal(cause_lfsr(res), cause_lfsr(res$causal))
   expect_output(print(s), "p-value")
+  expect_equal(s$lfsr_gamma, cause_lfsr(res$causal, param = "gamma"))
+  expect_output(print(s), "Local false sign rate for gamma")
 
   sp <- summary(res$causal)
   expect_s3_class(sp, "summary_cause_post")
