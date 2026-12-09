@@ -27,7 +27,7 @@ Imports:
   purrr,  
   tidyr,  
   intervals, 
-  readr,
+  readr (>= 1.4.0),
   utils
 SystemRequirements: GNU make
 Suggests: 

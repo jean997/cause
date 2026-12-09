@@ -62,18 +62,13 @@ gwas_format <- function(X, snp, beta_hat, se, A1, A2,
     X <- mutate(X, sample_size = sample_size)
     sample_size <- "sample_size"
   }
-  keep_cols <- c(chrom, pos, snp, A1, A2, beta_hat, se, p_value, sample_size)
+  # Select and rename in one step. all_of() takes column names stored in variables
+  # (bare variable names in select() are deprecated in tidyselect >= 1.1.0)
+  keep_cols <- c(chrom = chrom, pos = pos, snp = snp, A1 = A1, A2 = A2,
+                 beta_hat = beta_hat, se = se, p_value = p_value,
+                 sample_size = sample_size)
   X <- X %>%
-      select(keep_cols)%>%
-      rename(snp = snp,
-            beta_hat =beta_hat,
-            se = se,
-            A1 = A1,
-            A2 = A2,
-            chrom = chrom,
-            pos = pos,
-            p_value = p_value,
-            sample_size = sample_size) %>%
+      select(all_of(keep_cols)) %>%
       mutate(A1 = toupper(A1),
              A2 = toupper(A2))
 
@@ -91,9 +86,9 @@ gwas_format <- function(X, snp, beta_hat, se, A1, A2,
   #Illegal alleles
   illegal_vars <- X %>%
                   filter((!A1 %in% c("A", "C", "T", "G") | !A2 %in% c("A", "C", "T", "G") )) %>%
-                  select(snp)
+                  pull(snp)
   if(length(illegal_vars) > 0){
-    X <- X %>% filter(!snp %in% illegal_vars$snp)
+    X <- X %>% filter(!snp %in% illegal_vars)
     cat("Removing ", length(illegal_vars), " variants with illegal alleles leaving ", nrow(X), "variants.\n")
   }else{
     cat("No variants have illegal alleles.\n")
@@ -112,7 +107,7 @@ gwas_format <- function(X, snp, beta_hat, se, A1, A2,
 
   if(!missing(output_file)){
     cat("Writing out ", nrow(X), " variants to file.\n")
-    write_tsv(X, path = output_file)
+    write_tsv(X, file = output_file)
     return(NULL)
   }
   cat("Returning ", nrow(X), " variants.\n")
