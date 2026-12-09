@@ -20,19 +20,14 @@ recompute_elpd_table <- function(res){
       diff <- llmat_null - loos[[i2]]$pointwise[,1]
       est <- sum(diff)
       se <- sd(diff)*sqrt(nrow(X))
-    }else if(is.null(loos[i2])){
+    }else if(is.null(loos[[i2]])){
       diff <- loos[[i1]]$pointwise[,1] - llmat_null
       est <- sum(diff)
       se <- sd(diff)*sqrt(nrow(X))
     }else{
-      comp <- loo_compare(loos[[i1]], loos[[i2]])
-      if(rownames(comp)[1]=="model2"){
-        est <- comp[2,1]
-        se <- comp[2,2]
-      }else{
-        est <- -1*comp[2,1]
-        se <- comp[2,2]
-      }
+      comp <- compare_loo_pair(loos[[i1]], loos[[i2]])
+      est <- comp[["est"]]
+      se <- comp[["se"]]
     }
     mods$delta_elpd[j] <- est
     mods$se_delta_elpd[j] <- se
@@ -74,8 +69,8 @@ in_sample_elpd_loo <- function(X, fits, variants, nsamps=1000){
     mods$model1 <- names(fits)[mods$m1]
     mods$model2 <- names(fits)[mods$m2]
   }else{
-    mods$model1 <- m1
-    mods$model2 <- m2
+    mods$model1 <- mods$m1
+    mods$model2 <- mods$m2
   }
   #For each data point, calculate log likelihood under posterior
   lls <- lapply(fits, FUN=function(fit){
@@ -105,19 +100,14 @@ in_sample_elpd_loo <- function(X, fits, variants, nsamps=1000){
       diff <- lls[[i1]] - loos[[i2]]$pointwise[,1]
       est <- sum(diff)
       se <- sd(diff)*sqrt(nrow(X))
-    }else if(is.null(loos[i2])){
+    }else if(is.null(loos[[i2]])){
       diff <- loos[[i1]]$pointwise[,1] - lls[[i2]]
       est <- sum(diff)
       se <- sd(diff)*sqrt(nrow(X))
     }else{
-      comp <- loo_compare(loos[[i1]], loos[[i2]])
-      if(rownames(comp)[1]=="model2"){
-        est <- comp[2,1]
-        se <- comp[2,2]
-      }else{
-        est <- -1*comp[2,1]
-        se <- comp[2,2]
-      }
+      comp <- compare_loo_pair(loos[[i1]], loos[[i2]])
+      est <- comp[["est"]]
+      se <- comp[["se"]]
     }
     mods$delta_elpd[j] <- est
     mods$se_delta_elpd[j] <- se
@@ -127,4 +117,31 @@ in_sample_elpd_loo <- function(X, fits, variants, nsamps=1000){
   class(mods) <- c("cause_elpd", "data.frame")
   ret <- list(mods = mods, loos = loos)
   return(ret)
+}
+
+#'@title Compare two loo objects
+#'@description Internal helper wrapping \code{loo::loo_compare} for exactly two models.
+#'The structure of the object returned by \code{loo_compare} changed in loo 2.10.0: older
+#'versions return a matrix with model names stored as row names, while newer versions return a
+#'data.frame with model names in a \code{model} column (and \code{elpd_diff} is no longer
+#'the first column). This function checks the installed loo version and extracts the
+#'difference accordingly.
+#'@param loo1,loo2 Objects of class \code{psis_loo}.
+#'@return A named numeric vector with elements \code{est}, the estimated elpd of model 1
+#'minus the elpd of model 2, and \code{se}, the standard error of that difference.
+#'@noRd
+compare_loo_pair <- function(loo1, loo2){
+  comp <- loo_compare(loo1, loo2)
+  if(utils::packageVersion("loo") >= "2.10.0"){
+    best <- as.character(comp$model[1])
+    diff <- comp$elpd_diff[2]
+    se <- comp$se_diff[2]
+  }else{
+    best <- rownames(comp)[1]
+    diff <- comp[2, "elpd_diff"]
+    se <- comp[2, "se_diff"]
+  }
+  # diff is (elpd of worse model) - (elpd of better model) and is <= 0
+  est <- if(best == "model2") diff else -1*diff
+  return(c(est = unname(est), se = unname(se)))
 }
