@@ -124,7 +124,7 @@ head(params$mix_grid)
 In this case, we have estimated that `r round(params$mix_grid$pi[1]*100)`\% of variants have trait 1 variance and trait 2 equal to 0 meaning that they have no association with either trait. 
 
 Tip: Do not try to estimate the nuisance parameters with substantially fewer than 100,000 variants. This can lead to poor estimates of the mixing parameters
-whih leads to bad model comparisons. 
+which leads to bad model comparisons. 
 
 If you don't want to wait for this step, the parameters object can be downloaded from  [here](https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS) using
 
@@ -155,6 +155,7 @@ r2_thresh = 0.01
 pval_thresh = 1e-3
 
 X_clump <- X %>%
+           filter(p1 < pval_thresh) %>%
            rename(rsid = snp,
                   pval = p1) %>%
            ieugwasr::ld_clump(dat = .,
@@ -165,7 +166,7 @@ X_clump <- X %>%
 top_vars <- X_clump$rsid
 ```
 
-Here `r2_thresh` is the $r^2$ threshold you would like to use and `pval_thresh` is the p-value threshold you will use to compute the CAUSE posteriors. We recommend using a lower $r^2$ threshold for plink LD clumping than for LD clumping based on estimates from LDshrink, since these are not shrunken. 
+Here `r2_thresh` is the $r^2$ threshold you would like to use and `pval_thresh` is the p-value threshold you will use to compute the CAUSE posteriors. We filter to variants with trait $M$ $p$-value below `pval_thresh` before clumping. `ld_clump` sends every variant it is given to the OpenGWAS API, and the full set of about 2 million variants is too large a query; variants above the threshold would be discarded by clumping anyway. We recommend using a lower $r^2$ threshold for plink LD clumping than for LD clumping based on estimates from LDshrink, since these are not shrunken. 
 
 ## Step 4: Fit CAUSE
 
@@ -222,6 +223,12 @@ The `summary` method will summarize the posterior medians and credible intervals
 
 ```{r, summary}
 summary(res, ci_size=0.95)
+```
+
+New in 2026: The summary method now also reports the local false sign rate for gamma in the causal model. This can be used as a less conservative alternative to the elpd p-value. Please note that the elpd p-value is evaluated in the paper. The local false sign rate for gamma is the proportion of the posterior for gamma that is on the other side of zero. This can be interpreted as the posterior probability that the sign of the point estimate for gamma is incorrect, given the causal model. To extract this number directly, use 
+
+```{r, lfsr}
+cause_lfsr(res$causal, param = "gamma")
 ```
 
 The  `plot` method applied to a `cause` object will arrange all of this information on one spread.
