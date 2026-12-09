@@ -17,9 +17,15 @@ map_pi_rho_nonnull_qge(
   tol = 1e-05,
   n.iter = 20,
   null_wt = 10,
-  z_prior_func = function(z) {     dnorm(z, 0, 0.5, log = TRUE) },
-  q_prior_func = function(q) {     dbeta(q, qalpha, qbeta, log = TRUE) },
-  gammaeta_prior_func = function(g) {     dnorm(g, 0, sigma_g, log = TRUE) },
+  z_prior_func = function(z) {
+     dnorm(z, 0, 0.5, log = TRUE)
+ },
+  q_prior_func = function(q) {
+     dbeta(q, qalpha, qbeta, log = TRUE)
+ },
+  gammaeta_prior_func = function(g) {
+     dnorm(g, 0, sigma_g, log = TRUE)
+ },
   optmethod = c("mixSQP", "mixIP")
 )
 }

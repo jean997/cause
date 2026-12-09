@@ -2,6 +2,7 @@
 % Please edit documentation in R/cause.R, R/package.R
 \docType{package}
 \name{cause}
+\alias{cause-package}
 \alias{cause}
 \title{CAUSE}
 \usage{
@@ -79,6 +80,14 @@ sigma_g parameter in the function call.
 qalpha, qbeta: The prior distribution of q is Beta(qalpha, qbeta)
 
 Functions summary() and plot() can be used with cause objects. See ?summary.cause and ?plot.cause
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{http://github.com/jean997/cause}
+  \item Report bugs at \url{http://github.com/jean997/cause/issues}
+}
+
 }
 \author{
 Jean Morrison <jvmorr@umich.edu>

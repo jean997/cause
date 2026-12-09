@@ -11,7 +11,9 @@ map_pi_rho(
   tol = 1e-07,
   n_iter = 20,
   null_wt = 10,
-  z_prior_func = function(z) {     dnorm(z, 0, 0.5, log = TRUE) },
+  z_prior_func = function(z) {
+     dnorm(z, 0, 0.5, log = TRUE)
+ },
   optmethod = c("mixSQP", "mixIP"),
   control = list(),
   warm = FALSE

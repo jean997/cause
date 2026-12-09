@@ -14,7 +14,9 @@ map_pi_rho_nonnull_fixed(
   tol = 1e-05,
   n.iter = 20,
   null_wt = 10,
-  z_prior_func = function(z) {     dnorm(z, 0, 0.5, log = TRUE) },
+  z_prior_func = function(z) {
+     dnorm(z, 0, 0.5, log = TRUE)
+ },
   optmethod = c("mixSQP", "mixIP")
 )
 }
