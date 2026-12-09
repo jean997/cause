@@ -19,7 +19,7 @@ Imports:
   numDeriv,  
   ashr,  
   dplyr, 
-  ggplot2,  
+  ggplot2 (>= 3.3.0),
   scales,  
   gridExtra,   
   loo (>= 2.3.0), 

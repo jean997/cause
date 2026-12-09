@@ -4,14 +4,16 @@
 \alias{summary.cause_post}
 \title{Summarize CAUSE Results for a single fit}
 \usage{
-\method{summary}{cause_post}(fit, ci_size = 0.95, digits = 2)
+\method{summary}{cause_post}(object, ci_size = 0.95, digits = 2, ...)
 }
 \arguments{
-\item{fit}{object of class cause_post.}
+\item{object}{object of class cause_post.}
 
 \item{ci_size}{size of posterior credible intervals.}
 
 \item{digits}{significant digits to report.}
+
+\item{...}{Not used.}
 }
 \description{
 Summarize posterior

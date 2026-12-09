@@ -4,14 +4,16 @@
 \alias{summary.cause}
 \title{Summarize CAUSE Results}
 \usage{
-\method{summary}{cause}(res, ci_size = 0.95, digits = 2)
+\method{summary}{cause}(object, ci_size = 0.95, digits = 2, ...)
 }
 \arguments{
-\item{res}{object of class cause.}
+\item{object}{object of class cause.}
 
 \item{ci_size}{size of posterior credible intervals.}
 
 \item{digits}{significant digits to report.}
+
+\item{...}{Not used.}
 }
 \description{
 Summarize p-value testing that the causal model fits the data better and the posterior

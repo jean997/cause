@@ -4,10 +4,12 @@
 \alias{print.summary_cause_post}
 \title{Print CAUSE fit Summary}
 \usage{
-\method{print}{summary_cause_post}(x)
+\method{print}{summary_cause_post}(x, ...)
 }
 \arguments{
-\item{x}{object of class cause_summary_post}
+\item{x}{object of class summary_cause_post}
+
+\item{...}{Not used.}
 }
 \description{
 Print a CAUSE fit summary

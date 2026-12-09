@@ -103,3 +103,14 @@ test_that("in_sample_elpd_loo handles unnamed fits and variant subsets", {
                "Not all")
   expect_error(in_sample_elpd_loo(X, list(res$sharing)))
 })
+
+test_that("plot methods run for cause and cause_post objects", {
+  skip_on_cran()
+  res <- cached_cause_fit()
+  expect_s3_class(plot(res$causal), "ggplot")
+  expect_s3_class(plot(res$sharing, type = "data", data = res$data, pval_thresh = 1e-3), "ggplot")
+  plts <- plot(res, intern = TRUE)
+  expect_length(plts, 4)
+  plts <- plot(res, type = "data", intern = TRUE, pval_thresh = 1e-3)
+  expect_length(plts, 3)
+})

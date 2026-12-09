@@ -2,11 +2,13 @@
 #'@title Summarize CAUSE Results
 #'@description Summarize p-value testing that the causal model fits the data better and the posterior
 #'medians and credible intervals for parameters
-#'@param res object of class cause.
+#'@param object object of class cause.
 #'@param ci_size size of posterior credible intervals.
 #'@param digits significant digits to report.
+#'@param ... Not used.
 #'@export
-summary.cause <- function(res, ci_size=0.95, digits=2){
+summary.cause <- function(object, ci_size=0.95, digits=2, ...){
+  res <- object
   ans <- list()
   ans$quants <- lapply(c("sharing", "causal"), function(i){
     fit <- res[[i]]
@@ -44,11 +46,13 @@ summary.cause <- function(res, ci_size=0.95, digits=2){
 #'@title Summarize CAUSE Results for a single fit
 #'@description Summarize posterior
 #'medians and credible intervals for parameters
-#'@param fit object of class cause_post.
+#'@param object object of class cause_post.
 #'@param ci_size size of posterior credible intervals.
 #'@param digits significant digits to report.
+#'@param ... Not used.
 #'@export
-summary.cause_post <- function(fit, ci_size = 0.95, digits=2){
+summary.cause_post <- function(object, ci_size = 0.95, digits=2, ...){
+  fit <- object
   ans <- list()
 
   full_params <- c("gamma", "eta", "q")
@@ -79,8 +83,9 @@ summary.cause_post <- function(fit, ci_size = 0.95, digits=2){
 #'@description Print a CAUSE summary
 #'@param x object of class cause_summary
 #'@param digits significant digits to report.
+#'@param ... Not used.
 #'@export
-print.cause_summary <- function(x, digits=2){
+print.cause_summary <- function(x, digits=2, ...){
   cat("p-value testing that causal model is a better fit: ", signif(x$p, digits=digits), "\n")
   cat("Posterior medians and ", 100*x$ci_size, "% credible intervals:\n")
   print(x$tab, row.names=FALSE)
@@ -88,9 +93,10 @@ print.cause_summary <- function(x, digits=2){
 
 #'@title Print CAUSE fit Summary
 #'@description Print a CAUSE fit summary
-#'@param x object of class cause_summary_post
+#'@param x object of class summary_cause_post
+#'@param ... Not used.
 #'@export
-print.summary_cause_post <- function(x){
+print.summary_cause_post <- function(x, ...){
   ix <- is.na(x$quants[1,])
   if(all(ix == FALSE)) cat("Full Model:\n")
     else if(ix[1] == TRUE & ix[2]==FALSE & ix[3] == FALSE) cat("Sharing Model:\n")
