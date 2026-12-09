@@ -5,7 +5,6 @@
 ll_v7_notes.*
 src/*o
 sim_results/
-tests/
 pipeline_code/ld
 pipeline_code/raw_data
 pipeline_code/plink_reference
