@@ -5,6 +5,11 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // loglik_ij
 double loglik_ij(const double rho, const double g, const double gp, const double q, const double sigma1, const double sigma2, const double b1, const double b2, const double s1, const double s2);
 RcppExport SEXP _cause_loglik_ij(SEXP rhoSEXP, SEXP gSEXP, SEXP gpSEXP, SEXP qSEXP, SEXP sigma1SEXP, SEXP sigma2SEXP, SEXP b1SEXP, SEXP b2SEXP, SEXP s1SEXP, SEXP s2SEXP) {
