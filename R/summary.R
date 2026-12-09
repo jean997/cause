@@ -28,6 +28,7 @@ summary.cause <- function(object, ci_size=0.95, digits=2, ...){
   })
   ans$z <- with(res$elpd, z[model1=="sharing" & model2=="causal"])
   ans$p <- pnorm(ans$z)
+  ans$lfsr_gamma <- cause_lfsr(res$causal, param = "gamma")
   ans$tab <- sapply(ans$quants, function(y){
     apply(y, 2, function(z){
       if(is.na(z[1])) return(NA)
@@ -87,6 +88,7 @@ summary.cause_post <- function(object, ci_size = 0.95, digits=2, ...){
 #'@export
 print.cause_summary <- function(x, digits=2, ...){
   cat("p-value testing that causal model is a better fit: ", signif(x$p, digits=digits), "\n")
+  cat("Local false sign rate for gamma in the causal model: ", signif(x$lfsr_gamma, digits = digits), "\n")
   cat("Posterior medians and ", 100*x$ci_size, "% credible intervals:\n")
   print(x$tab, row.names=FALSE)
 }
