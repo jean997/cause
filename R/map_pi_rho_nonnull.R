@@ -8,6 +8,16 @@
 #'@param rho_start Starting value for rho
 #'@param z_prior_func Prior function for z = arctanh(rho)
 #'@param null_wt Specifies the prior weight on the first entry of grid
+#'@param sigma_g Standard deviation of the normal priors on gamma and eta.
+#'@param qalpha,qbeta Parameters of the Beta(qalpha, qbeta) prior on q.
+#'@param q_start,gamma_start,eta_start Starting values for q, gamma and eta.
+#'@param tol Convergence tolerance for the largest change in any parameter.
+#'@param n.iter Maximum number of coordinate descent iterations.
+#'@param q_prior_func Log prior density function for q.
+#'@param gammaeta_prior_func Log prior density function for gamma and eta.
+#'@param optmethod Optimization method used to estimate mixing proportions, either "mixSQP" or "mixIP".
+#'@details gamma, eta and q are updated (in that order) in the first iteration only;
+#'later iterations update rho and the mixing proportions.
 map_pi_rho_nonnull <- function(X, mix_grid, sigma_g, qalpha, qbeta,
 			       q_start = qbeta(0.5, qalpha, qbeta),
 			       gamma_start = 0, eta_start = 0,
@@ -20,8 +30,8 @@ map_pi_rho_nonnull <- function(X, mix_grid, sigma_g, qalpha, qbeta,
   stopifnot(inherits(X, "cause_data"))
   stopifnot(inherits(mix_grid, "cause_grid"))
   optmethod <- match.arg(optmethod)
-  if(optmethod=="mixSQP") optfun <- ashr:::mixSQP
-    else optfun <- ashr:::mixIP
+  if(optmethod=="mixSQP") optfun <- ashr::mixSQP
+    else optfun <- ashr::mixIP
   if(!any(mix_grid$S1 == 0 & mix_grid$S2==0)){
     stop("Grid is invalid. It doesn't contain (0, 0).")
   }

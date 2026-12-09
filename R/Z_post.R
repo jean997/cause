@@ -12,7 +12,7 @@
 #' We compute l(x_i | posteriors, Z=1) and l(x_i | posteriors, Z_i = 0) where l denotes the likelihood.
 #' We then compute P(Z_i = 1 | posteriors) = l(x_i | posteriors, Z_i = 1)/(l(x_i | posteriors, Z_i = 1) + l(x_i | posteriors, Z_i = 0))
 #' @return A vector of probabilities corresponding to the rows of X
-Z_post <- function(X, fit, nsamps=1000, name_post = ""){
+Z_post <- function(X, fit, nsamps=1000){
   if(!inherits(X, "cause_data")){
     warning("Converting X to cause_data.")
     X <- new_cause_data(X)

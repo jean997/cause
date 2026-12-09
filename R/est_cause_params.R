@@ -5,6 +5,11 @@
 #'@param X An object of class cause_data containing data for the two traits.
 #'@param variants A vector of variants to include. This list should be approximately LD
 #'pruned and include variants genome wide.
+#'@param optmethod Optimization method used to estimate mixing proportions, either "mixSQP"
+#'(the default, using the mixsqp package) or "mixIP" (interior point, requires Rmosek).
+#'@param null_wt Prior weight on the null (first) component of the variance grid. The prior
+#'on the mixing proportions is Dirichlet(null_wt, 1, ..., 1).
+#'@param n_iter Maximum number of coordinate descent iterations.
 #'@param max_candidates Maximum number of variance candidates for each trait. Maximum size of grid is
 #'max_candidates^2
 #'@param control control parameters to be passed to ashr. Primarily for development use, most users can leave this unaltered.
@@ -42,6 +47,25 @@ est_cause_params <- function(X, variants, optmethod = c("mixSQP", "mixIP"),
 }
 
 
+#'@title Candidate grid of variance pairs
+#'@description Build the grid of candidate variance pairs used to model the joint distribution
+#'of direct effects on traits M and Y. This is called by \code{est_cause_params} and
+#'usually does not need to be called directly.
+#'@param X An object of class cause_data.
+#'@param optmethod Optimization method passed to \code{ashr::ash}, either "mixSQP" or "mixIP".
+#'@param gridmult Multiplicative spacing of the ash grid of standard deviations.
+#'@param max_candidates Maximum number of standard deviation candidates for each trait.
+#'If ash returns more than \code{max_candidates - 2} values, the grid spacing is
+#'doubled (on the variance scale) until it does not.
+#'@param control Control parameters passed to \code{ashr::ash}.
+#'@details For each trait separately, the function fits \code{ashr::ash} with a mixture of
+#'normal priors to the effect estimates and keeps the standard deviations of the mixture
+#'components that receive non-zero weight. It then adds two larger values,
+#'2 and 4 times the largest standard deviation kept. The grid is every pair of
+#'one trait M value with one trait Y value. Mixing proportions are set to zero and later
+#'estimated by \code{map_pi_rho}.
+#'@return An object of class cause_grid: a data.frame with columns S1 and S2 (standard
+#'deviations for traits M and Y) and pi (mixing proportions, all zero).
 #'@export
 variance_pair_candidates <- function(X, optmethod = c("mixSQP", "mixIP"),
                                      gridmult=sqrt(2), max_candidates = Inf, control=list()){

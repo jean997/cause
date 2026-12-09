@@ -34,13 +34,31 @@ map_pi_rho_nonnull_geq(
 
 \item{mix_grid}{An object of class cause_grid containing variance pair candidates}
 
+\item{sigma_g}{Standard deviation of the normal priors on gamma and eta.}
+
+\item{qalpha, qbeta}{Parameters of the Beta(qalpha, qbeta) prior on q.}
+
+\item{q_start, gamma_start, eta_start}{Starting values for q, gamma and eta.}
+
 \item{rho_start}{Starting value for rho}
+
+\item{tol}{Convergence tolerance for the largest change in any parameter.}
+
+\item{n.iter}{Maximum number of coordinate descent iterations.}
 
 \item{null_wt}{Specifies the prior weight on the first entry of grid}
 
 \item{z_prior_func}{Prior function for z = arctanh(rho)}
+
+\item{q_prior_func}{Log prior density function for q.}
+
+\item{gammaeta_prior_func}{Log prior density function for gamma and eta.}
+
+\item{optmethod}{Optimization method used to estimate mixing proportions, either "mixSQP" or "mixIP".}
 }
 \description{
-Estimare the MAP for rho and the mixing proportions using
-coordinate descent. Causal effect (gamma) and the effect of U (eta) are fixed at zero.
+A variant of \code{map_pi_rho_nonnull} for development use. It estimates the
+MAP for rho, the mixing proportions, gamma, eta and q by coordinate descent.
+The parameters gamma, eta and q are updated (in that order) in the first two iterations only;
+later iterations update rho and the mixing proportions.
 }

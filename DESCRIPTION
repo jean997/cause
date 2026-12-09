@@ -16,7 +16,6 @@ Imports:
   Rcpp,  
   RcppParallel, 
   mixsqp (>= 0.3-43),  
-  numDeriv,  
   ashr,  
   dplyr, 
   ggplot2 (>= 3.3.0),

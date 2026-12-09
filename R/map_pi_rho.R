@@ -9,6 +9,11 @@
 #'@param rho_start Starting value for rho
 #'@param null_wt Specifies the prior weight on the first entry of grid
 #'@param z_prior_func Prior function for z = arctanh(rho)
+#'@param tol Convergence tolerance for the largest change in rho or the mixing proportions.
+#'@param n_iter Maximum number of coordinate descent iterations.
+#'@param optmethod Optimization method used to estimate mixing proportions, either "mixSQP" or "mixIP".
+#'@param control Control parameters passed to the mixing proportion solver.
+#'@param warm If TRUE, start each update of the mixing proportions at the previous estimate.
 #'@export
 map_pi_rho <- function(X, mix_grid, rho_start=0,
                        tol=1e-7, n_iter=20, null_wt = 10,
@@ -18,8 +23,8 @@ map_pi_rho <- function(X, mix_grid, rho_start=0,
   stopifnot(inherits(X, "cause_data"))
   stopifnot(inherits(mix_grid, "cause_grid"))
   optmethod <- match.arg(optmethod)
-  if(optmethod=="mixSQP") optfun <- ashr:::mixSQP
-    else optfun <- ashr:::mixIP
+  if(optmethod=="mixSQP") optfun <- ashr::mixSQP
+    else optfun <- ashr::mixIP
   if(!any(mix_grid$S1 == 0 & mix_grid$S2==0)){
     stop("Grid is invalid. It doesn't contain (0, 0).")
   }

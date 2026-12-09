@@ -2,6 +2,9 @@
 #'@description Format GWAS summary statistics for CAUSE
 #'@param X1 data.frame with data for GWAS 1
 #'@param X2 data.frame with data for GWAS 2
+#'@param X1_formatted,X2_formatted Logical. Set to TRUE if X1 (or X2) has already been formatted
+#'with \code{gwas_format}, in which case the column arguments are ignored for that data set
+#'and it must have columns snp, beta_hat, se, A1, A2 and p_value with A1 equal to "A".
 #'@param snp_name_cols A vector of length 2 specifying the name of the snp column
 #'in X1 and X2 respectively. This is the column on which the data will be merged.
 #'@param beta_hat_cols A vector of length 2 specifying the name of the snp column

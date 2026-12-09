@@ -2,7 +2,7 @@
 % Please edit documentation in R/map_pi_rho_nonnull_fixed.R
 \name{map_pi_rho_nonnull_fixed}
 \alias{map_pi_rho_nonnull_fixed}
-\title{Estimate pi and mixture proportions under a specified model}
+\title{Estimate pi and mixture proportions with gamma, eta and q fixed}
 \usage{
 map_pi_rho_nonnull_fixed(
   X,
@@ -25,13 +25,22 @@ map_pi_rho_nonnull_fixed(
 
 \item{mix_grid}{An object of class cause_grid containing variance pair candidates}
 
+\item{gamma, eta, q}{Fixed values of gamma, eta and q.}
+
 \item{rho_start}{Starting value for rho}
+
+\item{tol}{Convergence tolerance for the largest change in any parameter.}
+
+\item{n.iter}{Maximum number of coordinate descent iterations.}
 
 \item{null_wt}{Specifies the prior weight on the first entry of grid}
 
 \item{z_prior_func}{Prior function for z = arctanh(rho)}
+
+\item{optmethod}{Optimization method used to estimate mixing proportions, either "mixSQP" or "mixIP".}
 }
 \description{
-Estimare the MAP for rho and the mixing proportions using
-coordinate descent. Causal effect (gamma) and the effect of U (eta) are fixed at zero.
+Estimate the MAP for rho and the mixing proportions using
+coordinate descent, with the causal effect (gamma), the effect of U (eta) and q
+held fixed at the supplied values.
 }

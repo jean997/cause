@@ -1,12 +1,9 @@
-
 #'@title Estimate pi and mixture proportions under a specified model
-#'@description Estimare the MAP for rho and the mixing proportions using
-#'coordinate descent. Causal effect (gamma) and the effect of U (eta) are fixed at zero.
-#'@param X An object of class cause_data containing data for the two traits.
-#'@param mix_grid An object of class cause_grid containing variance pair candidates
-#'@param rho_start Starting value for rho
-#'@param z_prior_func Prior function for z = arctanh(rho)
-#'@param null_wt Specifies the prior weight on the first entry of grid
+#'@description A variant of \code{map_pi_rho_nonnull} for development use. It estimates the
+#'MAP for rho, the mixing proportions, gamma, eta and q by coordinate descent.
+#'The parameters gamma, eta and q are updated (in that order) in the first two iterations only;
+#'later iterations update rho and the mixing proportions.
+#'@inheritParams map_pi_rho_nonnull
 #'@export
 map_pi_rho_nonnull_geq <- function(X, mix_grid, sigma_g, qalpha, qbeta,
 			       q_start = qbeta(0.5, qalpha, qbeta),
@@ -20,8 +17,8 @@ map_pi_rho_nonnull_geq <- function(X, mix_grid, sigma_g, qalpha, qbeta,
   stopifnot(inherits(X, "cause_data"))
   stopifnot(inherits(mix_grid, "cause_grid"))
   optmethod <- match.arg(optmethod)
-  if(optmethod=="mixSQP") optfun <- ashr:::mixSQP
-    else optfun <- ashr:::mixIP
+  if(optmethod=="mixSQP") optfun <- ashr::mixSQP
+    else optfun <- ashr::mixIP
   if(!any(mix_grid$S1 == 0 & mix_grid$S2==0)){
     stop("Grid is invalid. It doesn't contain (0, 0).")
   }

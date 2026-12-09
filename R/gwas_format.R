@@ -115,6 +115,13 @@ gwas_format <- function(X, snp, beta_hat, se, A1, A2,
 
 }
 
+#'@title Read GWAS summary statistics written by gwas_format
+#'@description Read a file written by \code{gwas_format(..., output_file = )}, setting the
+#'column types for the standard columns.
+#'@param file Path to the file.
+#'@param ... Further arguments passed to \code{readr::read_tsv}.
+#'@return A data frame (tibble) with columns chrom, pos, snp, A1, A2, beta_hat, se, p_value
+#'and sample_size.
 #'@export
 read_standard_format <- function(file, ...){
   dat <- read_tsv(file, col_types=list(chrom="c",pos="i", A1 = "c", A2 = "c",
