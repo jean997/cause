@@ -42,3 +42,4 @@ components that receive non-zero weight. It then adds two larger values,
 one trait M value with one trait Y value. Mixing proportions are set to zero and later
 estimated by \code{map_pi_rho}.
 }
+\keyword{internal}

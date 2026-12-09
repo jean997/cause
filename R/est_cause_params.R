@@ -66,7 +66,7 @@ est_cause_params <- function(X, variants, optmethod = c("mixSQP", "mixIP"),
 #'estimated by \code{map_pi_rho}.
 #'@return An object of class cause_grid: a data.frame with columns S1 and S2 (standard
 #'deviations for traits M and Y) and pi (mixing proportions, all zero).
-#'@export
+#'@keywords internal
 variance_pair_candidates <- function(X, optmethod = c("mixSQP", "mixIP"),
                                      gridmult=sqrt(2), max_candidates = Inf, control=list()){
   stopifnot(inherits(X, "cause_data"))
