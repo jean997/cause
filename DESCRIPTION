@@ -10,16 +10,15 @@ Encoding: UTF-8
 LazyData: false
 URL: http://github.com/jean997/cause
 BugReports: http://github.com/jean997/cause/issues
-RoxygenNote: 7.1.1
+RoxygenNote: 7.3.3
 LinkingTo: Rcpp, RcppParallel
 Imports: 
   Rcpp,  
   RcppParallel, 
   mixsqp (>= 0.3-43),  
-  numDeriv,  
   ashr,  
   dplyr, 
-  ggplot2,  
+  ggplot2 (>= 3.3.0),
   scales,  
   gridExtra,   
   loo (>= 2.3.0), 
@@ -27,7 +26,8 @@ Imports:
   purrr,  
   tidyr,  
   intervals, 
-  readr
+  readr (>= 1.4.0),
+  utils
 SystemRequirements: GNU make
 Suggests: 
     testthat

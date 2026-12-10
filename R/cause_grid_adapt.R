@@ -51,6 +51,7 @@ cause_grid_adapt <-  function(X, param_ests,
 
 #'@title Adaptive grid estimation of posteriors
 #'@description Workhorse for posterior adaptive grid approximation. Called from cause_grid_adapt.
+#'@noRd
 adapt2_grid <- function(params, ranges, priors, n_start,
                         range_fixed,
                         mix_grid, rho,
@@ -224,20 +225,3 @@ get_neighbors <- function(ix, post, params){
   return(nbrs)
 }
 
-
-neighbor_difference <- function(post, params, ix, thresh){
-  ivls <- lapply(params, function(p){
-    Intervals(post[, paste0(p, c("start", "stop"))])
-  })
-  ivl_overlap <- lapply(ivls, function(x){
-    unlist(interval_overlap(x[ix,], x))
-  })
-  nbrs <- Reduce(dplyr::intersect, ivl_overlap)
-  d <- post$norm_log_post[ix]-post$norm_log_post[nbrs]
-  return(data.frame(ix=nbrs, dist=d))
-  if(any(abs(d) > thresh)){
-    return(c(ix, nbrs[abs(d) > thresh]))
-  }else{
-    return(NULL)
-  }
-}

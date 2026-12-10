@@ -11,7 +11,9 @@ map_pi_rho(
   tol = 1e-07,
   n_iter = 20,
   null_wt = 10,
-  z_prior_func = function(z) {     dnorm(z, 0, 0.5, log = TRUE) },
+  z_prior_func = function(z) {
+     dnorm(z, 0, 0.5, log = TRUE)
+ },
   optmethod = c("mixSQP", "mixIP"),
   control = list(),
   warm = FALSE
@@ -24,9 +26,19 @@ map_pi_rho(
 
 \item{rho_start}{Starting value for rho}
 
+\item{tol}{Convergence tolerance for the largest change in rho or the mixing proportions.}
+
+\item{n_iter}{Maximum number of coordinate descent iterations.}
+
 \item{null_wt}{Specifies the prior weight on the first entry of grid}
 
 \item{z_prior_func}{Prior function for z = arctanh(rho)}
+
+\item{optmethod}{Optimization method used to estimate mixing proportions, either "mixSQP" or "mixIP".}
+
+\item{control}{Control parameters passed to the mixing proportion solver.}
+
+\item{warm}{If TRUE, start each update of the mixing proportions at the previous estimate.}
 }
 \description{
 This function is called by est_cause_params and generally does not need to be

@@ -46,7 +46,7 @@ library(cause)
 
 ```{r, readdata}
 X1 <- read_tsv("http://csg.sph.umich.edu/abecasis/public/lipids2013/jointGwasMc_LDL.txt.gz")
-X2 <- read_tsv("ftp://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/vanderHarstP_29212778_GCST005194/CAD_META.gz")
+X2 <- read_tsv("https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST005001-GCST006000/GCST005194/CAD_META.gz")
 ```
 
 CAUSE needs the following information from each data set: SNP or variant ID, effect size, and standard error, effect allele and other allele. We provide a simple function that will merge data sets and produce a `cause_data` object that can be used with later functions. This step and the rest of the analysis are done in R.
@@ -86,8 +86,8 @@ X <- gwas_merge(X1, X2, snp_name_cols = c("rsid", "oldID"),
 Alternatively, you can download already formatted data [here](https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_merged.RDS) and read it in using `readRDS`. 
 
 ```{r, eval=FALSE}
-system("mkdir example_data/")
-download.file("https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_merged.RDS", destfile = "example_data/LDL_CAD_merged.RDS")
+dir.create("example_data", showWarnings = FALSE)
+download.file("https://github.com/jean997/cause/raw/master/example_data/LDL_CAD_merged.RDS", destfile = "example_data/LDL_CAD_merged.RDS", mode = "wb")
 ```
 
 ```{r, eval = FALSE}
@@ -124,12 +124,12 @@ head(params$mix_grid)
 In this case, we have estimated that `r round(params$mix_grid$pi[1]*100)`\% of variants have trait 1 variance and trait 2 equal to 0 meaning that they have no association with either trait. 
 
 Tip: Do not try to estimate the nuisance parameters with substantially fewer than 100,000 variants. This can lead to poor estimates of the mixing parameters
-whih leads to bad model comparisons. 
+which leads to bad model comparisons. 
 
 If you don't want to wait for this step, the parameters object can be downloaded from  [here](https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS) using
 
 ```{r, eval=FALSE}
-download.file("https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS", destfile = "example_data/LDL_CAD_params.RDS")
+download.file("https://github.com/jean997/cause/raw/master/example_data/LDL_CAD_params.RDS", destfile = "example_data/LDL_CAD_params.RDS", mode = "wb")
 params <- readRDS("example_data/LDL_CAD_params.RDS")
 ```
 
@@ -148,11 +148,14 @@ In either case, we prioritize variants based on their trait 1 p-value. We can li
 
 The following code performs LD pruning using the `ieugwasr` wrapper to Plink LD clumping function. If you have Plink already installed, you can replace the path in `plink_bin` with a path to your local installation. To use the code below, you will need the `genetics.binaRies` package which can be installed with `devtools::install_github("explodecomputer/genetics.binaRies")`. If you want to use local reference data, you can set the `bfile` option of `ld_clump` (see `?ld_clump`).
 
+Note: the OpenGWAS API used by `ld_clump` when `bfile` is not set now requires an access token. To get one, sign in at [api.opengwas.io/profile](https://api.opengwas.io/profile/), generate a token, and add the line `OPENGWAS_JWT=<your token>` to your `.Renviron` file (you can open it with `usethis::edit_r_environ()`), then restart R. `ieugwasr::get_opengwas_jwt()` should then return your token. Alternatively, download the reference data linked above and pass its path (without the file extension) to the `bfile` argument, for example `bfile = "path/to/EUR"` for the European panel; this does not use the API.
+
 ```{r}
 r2_thresh = 0.01
 pval_thresh = 1e-3
 
 X_clump <- X %>%
+           filter(p1 < pval_thresh) %>%
            rename(rsid = snp,
                   pval = p1) %>%
            ieugwasr::ld_clump(dat = .,
@@ -163,7 +166,7 @@ X_clump <- X %>%
 top_vars <- X_clump$rsid
 ```
 
-Here `r2_thresh` is the $r^2$ threshold you would like to use and `pval_thresh` is the p-value threshold you will use to compute the CAUSE posteriors. We recommend using a lower $r^2$ threshold for plink LD clumping than for LD clumping based on estimates from LDshrink, since these are not shrunken. 
+Here `r2_thresh` is the $r^2$ threshold you would like to use and `pval_thresh` is the p-value threshold you will use to compute the CAUSE posteriors. We filter to variants with trait $M$ $p$-value below `pval_thresh` before clumping. `ld_clump` sends every variant it is given to the OpenGWAS API, and the full set of about 2 million variants is too large a query; variants above the threshold would be discarded by clumping anyway. We recommend using a lower $r^2$ threshold for plink LD clumping than for LD clumping based on estimates from LDshrink, since these are not shrunken. 
 
 ## Step 4: Fit CAUSE
 
@@ -222,6 +225,12 @@ The `summary` method will summarize the posterior medians and credible intervals
 summary(res, ci_size=0.95)
 ```
 
+New in 2026: The summary method now also reports the local false sign rate for gamma in the causal model. This can be used as a less conservative alternative to the elpd p-value. Please note that the elpd p-value is evaluated in the paper. The local false sign rate for gamma is the proportion of the posterior for gamma that is on the other side of zero. This can be interpreted as the posterior probability that the sign of the point estimate for gamma is incorrect, given the causal model. To extract this number directly, use 
+
+```{r, lfsr}
+cause_lfsr(res$causal, param = "gamma")
+```
+
 The  `plot` method applied to a `cause` object will arrange all of this information on one spread.
 
 ```{r, plot2}
@@ -243,11 +252,11 @@ The function `ld_prune` uses a greedy algorithm that selects the variant with th
 This step requires LD estimates. You can download estimates made in the 1000 Genomes CEU population [here](https://zenodo.org/record/1464357#.W8a-fxROmV4). We first demonstrate use of the function for one chromosome and then show an example of how to parallelize the analysis over all 22 autosomes.  
 
 ```{r, eval=FALSE}
-download.file("https://zenodo.org/record/1464357/files/chr22_AF0.05_0.1.RDS?download=1", destfile = "example_data/chr22_AF0.05_0.1.RDS")
-download.file("https://zenodo.org/record/1464357/files/chr22_AF0.05_snpdata.RDS?download=1", destfile="example_data/chr22_AF0.05_snpdata.RDS")
+download.file("https://zenodo.org/record/1464357/files/chr22_AF0.05_0.1.RDS?download=1", destfile = "example_data/chr22_AF0.05_0.1.RDS", mode = "wb")
+download.file("https://zenodo.org/record/1464357/files/chr22_AF0.05_snpdata.RDS?download=1", destfile="example_data/chr22_AF0.05_snpdata.RDS", mode = "wb")
 ```
 
-```{r, lookatlddata}
+```{r, lookatlddata, eval = file.exists("example_data/chr22_AF0.05_0.1.RDS")}
 ld <- readRDS("example_data/chr22_AF0.05_0.1.RDS")
 snp_info <- readRDS("example_data/chr22_AF0.05_snpdata.RDS")
 
@@ -284,7 +293,7 @@ If you are analyzing many phenotypes, the most efficient way to complete this st
 Download the LD-pruned variant list for our example analysis: [top LDL list](https://github.com/jean997/cause/blob/master/example_data/top_ldl_pruned_vars.RDS)
 
 ```{r, eval=FALSE}
-download.file("https://github.com/jean997/cause/blob/master/example_data/top_ldl_pruned_vars.RDS", destfile = "example_data/top_ldl_pruned_vars.RDS")
+download.file("https://github.com/jean997/cause/raw/master/example_data/top_ldl_pruned_vars.RDS", destfile = "example_data/top_ldl_pruned_vars.RDS", mode = "wb")
 ```
 
 

@@ -20,6 +20,14 @@ est_cause_params(
 \item{variants}{A vector of variants to include. This list should be approximately LD
 pruned and include variants genome wide.}
 
+\item{optmethod}{Optimization method used to estimate mixing proportions, either "mixSQP"
+(the default, using the mixsqp package) or "mixIP" (interior point, requires Rmosek).}
+
+\item{null_wt}{Prior weight on the null (first) component of the variance grid. The prior
+on the mixing proportions is Dirichlet(null_wt, 1, ..., 1).}
+
+\item{n_iter}{Maximum number of coordinate descent iterations.}
+
 \item{max_candidates}{Maximum number of variance candidates for each trait. Maximum size of grid is
 max_candidates^2}
 

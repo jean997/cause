@@ -7,15 +7,21 @@ using namespace tbb;
 
 using namespace RcppParallel;
 
-// [[Rcpp::plugins(cpp11)]]
 
 // likelihood of (\hat{\beta_1j}, \hat{\beta_2j}) given
 // rho, gamma, eta, q, sigma_1j, sigma_2j, s_1j, s_2j
 // we assume alpha_kj ~ N(0, sigma_kj)
-//' @title Calculate likelihood of (beta_hat_1[j], beta_hat_2[j])) given
-//' rho, b, sigma_1j, sigma_2j, s_1j, s_2j where
-//' alpha_kj ~ N(0, sigma_kj)
-//'@export
+//' @title Log likelihood of (beta_hat_1[j], beta_hat_2[j]) for one mixture component
+//' @description Direct effects are alpha_kj ~ N(0, sigma_k).
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param g,gp Causal effect gamma and shared factor effect eta.
+//' @param q Proportion of variants acting through the shared factor.
+//' @param sigma1,sigma2 Prior standard deviations of the direct effects on each trait.
+//' @param b1,b2 Effect estimates for the variant.
+//' @param s1,s2 Standard errors of b1 and b2.
+//' @return The log likelihood (scalar).
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 double loglik_ij(const double rho, const double g, const double gp, const double q,
                 const double  sigma1, const double  sigma2,
@@ -71,10 +77,16 @@ double loglik_i(const double rho, const double g, const double gp, const double 
   return result;
 }
 
-//' @title Calculate likelihood matrix -- version 7
-//' @return A matrix that is p by K where p is the number of SNPs
-//' and K is the grid size
-//'@export
+//' @title Log likelihood matrix for each variant and mixture component
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param g,gp Causal effect gamma and shared factor effect eta.
+//' @param q Proportion of variants acting through the shared factor.
+//' @param tsigma1,tsigma2 Vectors of prior standard deviations defining the mixture grid.
+//' @param tbeta_hat_1,tbeta_hat_2 Vectors of effect estimates, one element per variant.
+//' @param tseb1,tseb2 Vectors of standard errors of the effect estimates.
+//' @return A p by K matrix where p is the number of variants and K is the grid size.
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 NumericMatrix loglik_mat(double rho, double g, double gp, double q,
                         NumericVector tsigma1, NumericVector tsigma2,
@@ -113,8 +125,17 @@ NumericMatrix loglik_mat(double rho, double g, double gp, double q,
 
 
 
-//' @title Calculate likelihood -- version 7
-//'@export
+//' @title Total log likelihood summed over variants
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param g,gp Causal effect gamma and shared factor effect eta.
+//' @param q Proportion of variants acting through the shared factor.
+//' @param tsigma1,tsigma2 Vectors of prior standard deviations defining the mixture grid.
+//' @param tpi Vector of mixture proportions for the grid.
+//' @param tbeta_hat_1,tbeta_hat_2 Vectors of effect estimates, one element per variant.
+//' @param tseb1,tseb2 Vectors of standard errors of the effect estimates.
+//' @return The log likelihood (scalar).
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 double loglik(double rho, double g, double gp, double q,
                         NumericVector tsigma1,
@@ -152,10 +173,16 @@ double loglik(double rho, double g, double gp, double q,
   return result;
 }
 
-//' @title Calculate likelihood matrix for LOO (SNPs by posterior samples)
-//' @return A matrix that is p by L where p is the number of SNPs
-//' and L is the number of posterior samples
-//'@export
+//' @title Log likelihood matrix for LOO (variants by posterior samples)
+//' @param tg,tgp,tq Vectors of posterior samples of gamma, eta and q.
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param tsigma1,tsigma2 Vectors of prior standard deviations defining the mixture grid.
+//' @param tpi Vector of mixture proportions for the grid.
+//' @param tbeta_hat_1,tbeta_hat_2 Vectors of effect estimates, one element per variant.
+//' @param tseb1,tseb2 Vectors of standard errors of the effect estimates.
+//' @return A p by L matrix where p is the number of variants and L is the number of samples.
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 NumericMatrix loglik_loo(NumericVector tg, NumericVector tgp, NumericVector tq,
                         double rho,
@@ -206,7 +233,16 @@ NumericMatrix loglik_loo(NumericVector tg, NumericVector tgp, NumericVector tq,
 // likelihood of (\hat{\beta_1j}, \hat{\beta_2j}) given
 // rho, gamma, gamma_prime, q, sigma_1j, sigma_2j, s_1j, s_2j, Z_j = 1
 // we assume alpha_kj ~ N(0, sigma_kj)
-//'@export
+//' @title Log likelihood for one mixture component and Z_j = 1 (acting through U)
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param g,gp Causal effect gamma and shared factor effect eta.
+//' @param q Proportion of variants acting through the shared factor.
+//' @param sigma1,sigma2 Prior standard deviations of the direct effects on each trait.
+//' @param b1,b2 Effect estimates for the variant.
+//' @param s1,s2 Standard errors of b1 and b2.
+//' @return The joint log likelihood of the data and Z_j = 1 (scalar).
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 double loglik_ij_Z1(const double rho, const double g, const double gp, const double q,
                 const double  sigma1, const double  sigma2,
@@ -228,7 +264,16 @@ double loglik_ij_Z1(const double rho, const double g, const double gp, const dou
 // likelihood of (\hat{\beta_1j}, \hat{\beta_2j}) given
 // rho, gamma, gamma_prime, q, sigma_1j, sigma_2j, s_1j, s_2j, Z_j = 0
 // we assume alpha_kj ~ N(0, sigma_kj)
-//'@export
+//' @title Log likelihood for one mixture component and Z_j = 0
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param g,gp Causal effect gamma and shared factor effect eta.
+//' @param q Proportion of variants acting through the shared factor.
+//' @param sigma1,sigma2 Prior standard deviations of the direct effects on each trait.
+//' @param b1,b2 Effect estimates for the variant.
+//' @param s1,s2 Standard errors of b1 and b2.
+//' @return The joint log likelihood of the data and Z_j = 0 (scalar).
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 double loglik_ij_Z0(const double rho, const double g, const double gp, const double q,
                 const double  sigma1, const double  sigma2,
@@ -290,10 +335,16 @@ double loglik_i_Z0(const double rho, const double g, const double gp, const doub
   return result;
 }
 
-//' @title Calculate likelihood matrix for LOO (SNPs by posterior samples)
-//' @return A matrix that is p by L where p is the number of SNPs
-//' and L is the number of posterior samples
-//'@export
+//' @title Log likelihood matrix with Z = 1 (variants by posterior samples)
+//' @param tg,tgp,tq Vectors of posterior samples of gamma, eta and q.
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param tsigma1,tsigma2 Vectors of prior standard deviations defining the mixture grid.
+//' @param tpi Vector of mixture proportions for the grid.
+//' @param tbeta_hat_1,tbeta_hat_2 Vectors of effect estimates, one element per variant.
+//' @param tseb1,tseb2 Vectors of standard errors of the effect estimates.
+//' @return A p by L matrix where p is the number of variants and L is the number of samples.
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 NumericMatrix loglik_samps_Z1(NumericVector tg, NumericVector tgp, NumericVector tq,
                             double rho,
@@ -339,10 +390,16 @@ NumericMatrix loglik_samps_Z1(NumericVector tg, NumericVector tgp, NumericVector
 }
 
 
-//' @title Calculate likelihood matrix for LOO (SNPs by posterior samples)
-//' @return A matrix that is p by L where p is the number of SNPs
-//' and L is the number of posterior samples
-//'@export
+//' @title Log likelihood matrix with Z = 0 (variants by posterior samples)
+//' @param tg,tgp,tq Vectors of posterior samples of gamma, eta and q.
+//' @param rho Correlation between beta_hat_1 and beta_hat_2 due to sample overlap.
+//' @param tsigma1,tsigma2 Vectors of prior standard deviations defining the mixture grid.
+//' @param tpi Vector of mixture proportions for the grid.
+//' @param tbeta_hat_1,tbeta_hat_2 Vectors of effect estimates, one element per variant.
+//' @param tseb1,tseb2 Vectors of standard errors of the effect estimates.
+//' @return A p by L matrix where p is the number of variants and L is the number of samples.
+//' @keywords internal
+//' @noRd
 // [[Rcpp::export]]
 NumericMatrix loglik_samps_Z0(NumericVector tg, NumericVector tgp, NumericVector tq,
                              double rho,

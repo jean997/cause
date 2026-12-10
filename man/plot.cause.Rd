@@ -4,16 +4,24 @@
 \alias{plot.cause}
 \title{Plot CAUSE}
 \usage{
-\method{plot}{cause}(res, intern = FALSE, type = c("posteriors", "data"), pval_thresh = 5e-08)
+\method{plot}{cause}(
+  x,
+  intern = FALSE,
+  type = c("posteriors", "data"),
+  pval_thresh = 5e-08,
+  ...
+)
 }
 \arguments{
-\item{res}{object of class cause}
+\item{x}{object of class cause}
 
 \item{intern}{If TRUE, function returns a list of grobs. Otherwise it plots.}
 
 \item{type}{Either "posteriors" or "data". See details.}
 
 \item{pval_thresh}{p-value threshold used if type=="data".}
+
+\item{...}{Not used.}
 }
 \description{
 Plot posteriors for sharing and causal models, display summary tables

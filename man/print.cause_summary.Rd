@@ -4,12 +4,14 @@
 \alias{print.cause_summary}
 \title{Print CAUSE Summary}
 \usage{
-\method{print}{cause_summary}(x, digits = 2)
+\method{print}{cause_summary}(x, digits = 2, ...)
 }
 \arguments{
 \item{x}{object of class cause_summary}
 
 \item{digits}{significant digits to report.}
+
+\item{...}{Not used.}
 }
 \description{
 Print a CAUSE summary

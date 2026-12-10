@@ -15,8 +15,8 @@
 
 <title>Example Analysis with CAUSE: LDL -&gt; CAD</title>
 
-<script src="site_libs/header-attrs-2.9/header-attrs.js"></script>
-<script src="site_libs/jquery-1.11.3/jquery.min.js"></script>
+<script src="site_libs/header-attrs-2.30/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
 <script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
@@ -31,16 +31,16 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
-<script src="site_libs/jqueryui-1.11.4/jquery-ui.min.js"></script>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
 <link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
 <script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
-<link href="site_libs/font-awesome-5.1.0/css/all.css" rel="stylesheet" />
-<link href="site_libs/font-awesome-5.1.0/css/v4-shims.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
-<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/master/img/reproducible.png">
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
 <!-- Add a small amount of space between sections. -->
 <style type="text/css">
 div.section {
@@ -77,6 +77,7 @@ if (window.hljs) {
 
 
 
+
 <style type = "text/css">
 .main-container {
   max-width: 940px;
@@ -97,6 +98,9 @@ button.code-folding-btn:focus {
 }
 summary {
   display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
 }
 pre code {
   padding: 0;
@@ -154,11 +158,15 @@ $(document).ready(function () {
     href = "index.html";
   var menuAnchor = $('a[href="' + href + '"]');
 
-  // mark it active
-  menuAnchor.tab('show');
-
-  // if it's got a parent navbar menu mark it active as well
-  menuAnchor.closest('li.dropdown').addClass('active');
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
 
   // Navbar adjustments
   var navHeight = $(".navbar").first().height() + 15;
@@ -187,8 +195,8 @@ $(document).ready(function () {
   border-radius: 4px;
 }
 
-.tabset-dropdown > .nav-tabs > li.active:before {
-  content: "";
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
   font-family: 'Glyphicons Halflings';
   display: inline-block;
   padding: 10px;
@@ -196,16 +204,9 @@ $(document).ready(function () {
 }
 
 .tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
-  content: "&#xe258;";
-  border: none;
-}
-
-.tabset-dropdown > .nav-tabs.nav-tabs-open:before {
-  content: "";
+  content: "\e258";
   font-family: 'Glyphicons Halflings';
-  display: inline-block;
-  padding: 10px;
-  border-right: 1px solid #ddd;
+  border: none;
 }
 
 .tabset-dropdown > .nav-tabs > li.active {
@@ -322,7 +323,7 @@ div.tocify {
 <div class="navbar navbar-default  navbar-fixed-top" role="navigation">
   <div class="container">
     <div class="navbar-header">
-      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
@@ -363,7 +364,8 @@ div.tocify {
 
 
 
-<h1 class="title toc-ignore">Example Analysis with CAUSE: LDL -&gt; CAD</h1>
+<h1 class="title toc-ignore">Example Analysis with CAUSE: LDL -&gt;
+CAD</h1>
 <h4 class="author">Jean Morrison</h4>
 <h4 class="date">2018-10-16</h4>
 
@@ -372,7 +374,9 @@ div.tocify {
 
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
-<span class="glyphicon glyphicon-list" aria-hidden="true"></span> workflowr <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
 </button>
 </p>
 <div id="workflowr-report" class="collapse">
@@ -381,7 +385,9 @@ div.tocify {
 <a data-toggle="tab" href="#summary">Summary</a>
 </li>
 <li>
-<a data-toggle="tab" href="#checks"> Checks <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> </a>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
 </li>
 <li>
 <a data-toggle="tab" href="#versions">Past versions</a>
@@ -390,17 +396,27 @@ div.tocify {
 <div class="tab-content">
 <div id="summary" class="tab-pane fade in active">
 <p>
-<strong>Last updated:</strong> 2021-11-29
+<strong>Last updated:</strong> 2026-12-10
 </p>
 <p>
-<strong>Checks:</strong> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7 <span class="glyphicon glyphicon-exclamation-sign text-danger" aria-hidden="true"></span> 0
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
 </p>
 <p>
-<strong>Knit directory:</strong> <code>cause/</code> <span class="glyphicon glyphicon-question-sign" aria-hidden="true" title="This is the local directory in which the code in this file was executed."> </span>
+<strong>Knit directory:</strong> <code>cause/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
 </p>
 <p>
-This reproducible <a href="http://rmarkdown.rstudio.com">R Markdown</a> analysis was created with <a
-  href="https://github.com/jdblischak/workflowr">workflowr</a> (version 1.6.2). The <em>Checks</em> tab describes the reproducibility checks that were applied when the results were created. The <em>Past versions</em> tab lists the development history.
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.2). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
 </p>
 <hr>
 </div>
@@ -409,128 +425,155 @@ This reproducible <a href="http://rmarkdown.rstudio.com">R Markdown</a> analysis
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
 </p>
 </div>
-<div id="strongRMarkdownfilestronguptodate" class="panel-collapse collapse">
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
 <div class="panel-body">
-<p>Great! Since the R Markdown file has been committed to the Git repository, you know the exact version of the code that produced these results.</p>
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
 </p>
 </div>
 <div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
 <div class="panel-body">
-<p>Great job! The global environment was empty. Objects defined in the global environment can affect the analysis in your R Markdown file in unknown ways. For reproduciblity it’s best to always run the code in an empty environment.</p>
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20181014code"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>Seed:</strong> <code>set.seed(20181014)</code> </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20181014code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20181014)</code> </a>
 </p>
 </div>
-<div id="strongSeedstrongcodesetseed20181014code" class="panel-collapse collapse">
+<div id="strongSeedstrongcodesetseed20181014code"
+class="panel-collapse collapse">
 <div class="panel-body">
-<p>The command <code>set.seed(20181014)</code> was run prior to running the code in the R Markdown file. Setting a seed ensures that any results that rely on randomness, e.g. subsampling or permutations, are reproducible.</p>
+<p>The command <code>set.seed(20181014)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>Session information:</strong> recorded </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
 </p>
 </div>
-<div id="strongSessioninformationstrongrecorded" class="panel-collapse collapse">
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
 <div class="panel-body">
-<p>Great job! Recording the operating system, R version, and package versions is critical for reproducibility.</p>
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
 </p>
 </div>
 <div id="strongCachestrongnone" class="panel-collapse collapse">
 <div class="panel-body">
-<p>Nice! There were no cached chunks for this analysis, so you can be confident that you successfully produced the results during this run.</p>
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
 </p>
 </div>
 <div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
 <div class="panel-body">
-<p>Great job! Using relative paths to the files within your workflowr project makes it easier to run your code on other machines.</p>
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
 </div>
 </div>
 </div>
 <div class="panel panel-default">
 <div class="panel-heading">
 <p class="panel-title">
-<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomjean997causetree7bdec64f86c8b4d694f5943dcdaac4f0c017c18ftargetblank7bdec64a"> <span class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> <strong>Repository version:</strong> <a href="https://github.com/jean997/cause/tree/7bdec64f86c8b4d694f5943dcdaac4f0c017c18f" target="_blank">7bdec64</a> </a>
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsgithubcomjean997causetree89435939a0c33eb001037ef845928dc229edd22btargetblank8943593a">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://github.com/jean997/cause/tree/89435939a0c33eb001037ef845928dc229edd22b" target="_blank">8943593</a>
+</a>
 </p>
 </div>
-<div id="strongRepositoryversionstrongahrefhttpsgithubcomjean997causetree7bdec64f86c8b4d694f5943dcdaac4f0c017c18ftargetblank7bdec64a" class="panel-collapse collapse">
+<div
+id="strongRepositoryversionstrongahrefhttpsgithubcomjean997causetree89435939a0c33eb001037ef845928dc229edd22btargetblank8943593a"
+class="panel-collapse collapse">
 <div class="panel-body">
 <p>
-Great! You are using Git for version control. Tracking code development and connecting the code version to the results is critical for reproducibility.
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
 </p>
 <p>
-The results in this page were generated with repository version <a href="https://github.com/jean997/cause/tree/7bdec64f86c8b4d694f5943dcdaac4f0c017c18f" target="_blank">7bdec64</a>. See the <em>Past versions</em> tab to see a history of the changes made to the R Markdown and HTML files.
+The results in this page were generated with repository version
+<a href="https://github.com/jean997/cause/tree/89435939a0c33eb001037ef845928dc229edd22b" target="_blank">8943593</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
 </p>
 <p>
-Note that you need to be careful to ensure that all relevant files for the analysis have been committed to Git prior to generating the results (you can use <code>wflow_publish</code> or <code>wflow_git_commit</code>). workflowr only checks the R Markdown file, but you know if there are other scripts or data files that it depends on. Below is the status of the Git repository when the results were generated:
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
 </p>
 <pre><code>
 Ignored files:
-    Ignored:    .Rhistory
     Ignored:    .Rproj.user/
-    Ignored:    ll_v7_notes.Rmd
-    Ignored:    ll_v7_notes.html
-    Ignored:    pipeline_code/ld/
-    Ignored:    pipeline_code/plink_reference/
-    Ignored:    pipeline_code/raw_data/
-    Ignored:    sim_results/
     Ignored:    src/RcppExports.o
     Ignored:    src/cause.so
     Ignored:    src/log_likelihood_functions.o
-    Ignored:    tests/
+    Ignored:    tests/testthat/_snaps/
 
 Untracked files:
-    Untracked:  .Rhistory (tumble-track's conflicted copy 2021-07-15)
-    Untracked:  cause.Rcheck/
-    Untracked:  example_data/chr22_AF0.05_0.1.RDS
-    Untracked:  example_data/chr22_AF0.05_snpdata.RDS
-    Untracked:  example_data/ieu-b-38.vcf.gz
-    Untracked:  example_data/ieu-b-38.vcf.gz.tbi
-    Untracked:  example_data/ukb-b-9405.vcf.gz
-    Untracked:  example_data/ukb-b-9405.vcf.gz.tbi
-
-Unstaged changes:
-    Deleted:    analysis/figure/simulations.Rmd/plot_fp-1.png
-    Deleted:    analysis/figure/simulations.Rmd/roc-1.png
-    Deleted:    analysis/figure/simulations.Rmd/unnamed-chunk-3-1.png
-    Deleted:    analysis/figure/simulations.Rmd/unnamed-chunk-5-1.png
-    Deleted:    analysis/figure/simulations.Rmd/unnamed-chunk-6-1.png
-    Modified:   src/RcppExports.cpp
+    Untracked:  analysis/site_libs/
 
 </code></pre>
 <p>
-Note that any generated files, e.g. HTML, png, CSS, etc., are not included in this status report because it is ok for generated content to have uncommitted changes.
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
 </p>
 </div>
 </div>
@@ -539,9 +582,13 @@ Note that any generated files, e.g. HTML, png, CSS, etc., are not included in t
 <hr>
 </div>
 <div id="versions" class="tab-pane fade">
-
 <p>
-These are the previous versions of the repository in which changes were made to the R Markdown (<code>analysis/ldl_cad.Rmd</code>) and HTML (<code>docs/ldl_cad.html</code>) files. If you’ve configured a remote Git repository (see <code>?wflow_git_remote</code>), click on the hyperlinks in the table below to view the files as they were in that past version.
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/ldl_cad.Rmd</code>) and HTML
+(<code>docs/ldl_cad.html</code>) files. If you’ve configured a remote
+Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
 </p>
 <div class="table-responsive">
 <table class="table table-condensed table-hover">
@@ -570,6 +617,57 @@ Message
 Rmd
 </td>
 <td>
+<a href="https://github.com/jean997/cause/blob/89072d57745d7981243a0e10c2a20f4c3fe41e41/analysis/ldl_cad.Rmd" target="_blank">89072d5</a>
+</td>
+<td>
+Jean
+</td>
+<td>
+2026-12-09
+</td>
+<td>
+fix typos, fix opengwas call, add details about lfsr
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://github.com/jean997/cause/blob/e2b2a1604bdba2c058cf54ef5a52e35ea6d33d4c/analysis/ldl_cad.Rmd" target="_blank">e2b2a16</a>
+</td>
+<td>
+Jean
+</td>
+<td>
+2026-12-09
+</td>
+<td>
+Fix broken links and clumping instructions in LDL-CAD example
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://rawcdn.githack.com/jean997/cause/754d9321b25dca182c360e6631f90acaf74945f3/docs/ldl_cad.html" target="_blank">754d932</a>
+</td>
+<td>
+Jean Morrison
+</td>
+<td>
+2021-11-29
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
 <a href="https://github.com/jean997/cause/blob/7bdec64f86c8b4d694f5943dcdaac4f0c017c18f/analysis/ldl_cad.Rmd" target="_blank">7bdec64</a>
 </td>
 <td>
@@ -579,7 +677,7 @@ Jean Morrison
 2021-11-29
 </td>
 <td>
-wflow_publish(files = c(“analysis/mrcieu.Rmd”, “analysis/ldl_cad.Rmd”))
+wflow_publish(files = c("analysis/mrcieu.Rmd", "analysis/ldl_cad.Rmd"))
 </td>
 </tr>
 <tr>
@@ -698,7 +796,7 @@ Jean Morrison
 2020-06-02
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -732,7 +830,7 @@ Jean Morrison
 2020-05-29
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -800,7 +898,7 @@ Jean Morrison
 2019-07-15
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -851,7 +949,7 @@ Jean Morrison
 2019-07-09
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -885,7 +983,7 @@ Jean Morrison
 2019-07-09
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -919,7 +1017,7 @@ Jean Morrison
 2019-06-25
 </td>
 <td>
-wflow_publish(files = c(“analysis/index.Rmd”, “analysis/ldl_cad.Rmd”))
+wflow_publish(files = c("analysis/index.Rmd", "analysis/ldl_cad.Rmd"))
 </td>
 </tr>
 <tr>
@@ -933,7 +1031,7 @@ html
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
 Build site.
@@ -950,10 +1048,10 @@ Rmd
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
-wflow_publish(files = c(“analysis/ldl_cad.Rmd”))
+wflow_publish(files = c("analysis/ldl_cad.Rmd"))
 </td>
 </tr>
 <tr>
@@ -967,7 +1065,7 @@ html
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
 Build site.
@@ -984,10 +1082,10 @@ Rmd
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
-wflow_publish(files = c(“analysis/ldl_cad.Rmd”))
+wflow_publish(files = c("analysis/ldl_cad.Rmd"))
 </td>
 </tr>
 <tr>
@@ -1001,7 +1099,7 @@ html
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
 Build site.
@@ -1018,10 +1116,11 @@ Rmd
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 <td>
-wflow_publish(files = c(“analysis/about.Rmd”, “analysis/index.Rmd”, “analysis/ldl_cad.Rmd”, “analysis/license.Rmd”,
+wflow_publish(files = c("analysis/about.Rmd", "analysis/index.Rmd",
+"analysis/ldl_cad.Rmd", "analysis/license.Rmd",
 </td>
 </tr>
 <tr>
@@ -1089,7 +1188,7 @@ Jean Morrison
 2018-11-06
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -1242,7 +1341,7 @@ Jean Morrison
 2018-10-22
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -1276,7 +1375,7 @@ Jean Morrison
 2018-10-17
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -1310,7 +1409,7 @@ Jean Morrison
 2018-10-17
 </td>
 <td>
-wflow_publish(“analysis/ldl_cad.Rmd”)
+wflow_publish("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 <tr>
@@ -1327,7 +1426,7 @@ Jean Morrison
 2018-10-17
 </td>
 <td>
-wflow_git_commit(“analysis/ldl_cad.Rmd”)
+wflow_git_commit("analysis/ldl_cad.Rmd")
 </td>
 </tr>
 </tbody>
@@ -1339,8 +1438,13 @@ wflow_git_commit(“analysis/ldl_cad.Rmd”)
 </div>
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
-<p>This document will walk through a real genome-sized example of how to use CAUSE. Some of the steps will take 5-10 minutes. For steps that require long computation we also provide output files that can be downloaded to make it easier to run through the example.</p>
-<p>We will be analyzing GWAS data for LDL cholesterol and for coronary artery disease to test for a causal relationship of LDL on CAD. The analysis will have the following steps:</p>
+<p>This document will walk through a real genome-sized example of how to
+use CAUSE. Some of the steps will take 5-10 minutes. For steps that
+require long computation we also provide output files that can be
+downloaded to make it easier to run through the example.</p>
+<p>We will be analyzing GWAS data for LDL cholesterol and for coronary
+artery disease to test for a causal relationship of LDL on CAD. The
+analysis will have the following steps:</p>
 <ol style="list-style-type: decimal">
 <li>Format the data for use with CAUSE</li>
 <li>Calculate nuisance parameters</li>
@@ -1348,17 +1452,39 @@ wflow_git_commit(“analysis/ldl_cad.Rmd”)
 <li>Fit CAUSE</li>
 <li>Look at results</li>
 </ol>
-<p>There are two ways to do the LD pruning in step 3. The easiest way is to use Plink which is the method we use here. There are also built-in functions in the <code>cause</code> package that allow you to do LD pruning with pre-computed pairwise LD files. This could let you use an alternate LD calculation. The last section of this document shows how to do that using LD information estimated from the 1000 Genomes CEU population using LDshrink <a href="https://zenodo.org/record/1464357#.W8a-fxROmV4">here</a>. These data are about 11 Gb.</p>
-<p>The GWAS data we will use are about 320 Gb. However, in this tutorial you will be able to skip the large data steps and simply download the results.</p>
+<p>There are two ways to do the LD pruning in step 3. The easiest way is
+to use Plink which is the method we use here. There are also built-in
+functions in the <code>cause</code> package that allow you to do LD
+pruning with pre-computed pairwise LD files. This could let you use an
+alternate LD calculation. The last section of this document shows how to
+do that using LD information estimated from the 1000 Genomes CEU
+population using LDshrink <a
+href="https://zenodo.org/record/1464357#.W8a-fxROmV4">here</a>. These
+data are about 11 Gb.</p>
+<p>The GWAS data we will use are about 320 Gb. However, in this tutorial
+you will be able to skip the large data steps and simply download the
+results.</p>
 </div>
 <div id="step-0-install-cause" class="section level2">
 <h2>Step 0: Install CAUSE</h2>
-<p>Follow installation instructions <a href="https://github.com/jean997/cause">here</a></p>
+<p>Follow installation instructions <a
+href="https://github.com/jean997/cause">here</a></p>
 </div>
 <div id="step-1-format-data-for-cause" class="section level2">
 <h2>Step 1: Format Data for CAUSE</h2>
-<p>This section describes formatting for data that are available in a flat file. If you have vcf files downloaded from the IEU Open GWAS project see <a href="mrcieu.html">here</a> for formatting instructions.</p>
-<p>We will use <code>read_tsv</code> to read in summary statistics for a GWAS of LDL cholesterol and a GWAS of coronary artery disease from the internet. We will then combine these and format them for use with CAUSE. First read in the data. For LDL Cholesterol, we use summary statistics from Willer et al (2013) [PMID: 24097068]. For CAD we use summary statistics from van der Harst et al. (2017) [PMID: 29212778]. Downloading and formatting the data takes several minutes. If you want to skip this step, we provide a formatted data file that you can download below.</p>
+<p>This section describes formatting for data that are available in a
+flat file. If you have vcf files downloaded from the IEU Open GWAS
+project see <a href="mrcieu.html">here</a> for formatting
+instructions.</p>
+<p>We will use <code>read_tsv</code> to read in summary statistics for a
+GWAS of LDL cholesterol and a GWAS of coronary artery disease from the
+internet. We will then combine these and format them for use with CAUSE.
+First read in the data. For LDL Cholesterol, we use summary statistics
+from Willer et al (2013) [PMID: 24097068]. For CAD we use summary
+statistics from van der Harst et al. (2017) [PMID: 29212778].
+Downloading and formatting the data takes several minutes. If you want
+to skip this step, we provide a formatted data file that you can
+download below.</p>
 <pre class="r"><code>library(readr)
 library(dplyr)</code></pre>
 <pre><code>
@@ -1371,25 +1497,40 @@ Attaching package: &#39;dplyr&#39;</code></pre>
     intersect, setdiff, setequal, union</code></pre>
 <pre class="r"><code>library(cause)</code></pre>
 <pre class="r"><code>X1 &lt;- read_tsv(&quot;http://csg.sph.umich.edu/abecasis/public/lipids2013/jointGwasMc_LDL.txt.gz&quot;)</code></pre>
-<pre><code>Rows: 2437751 Columns: 10</code></pre>
-<pre><code>── Column specification ────────────────────────────────────────────────────────
+<pre><code>Rows: 2437751 Columns: 10
+── Column specification ────────────────────────────────────────────────────────
 Delimiter: &quot;\t&quot;
 chr (5): SNP_hg18, SNP_hg19, rsid, A1, A2
-dbl (5): beta, se, N, P-value, Freq.A1.1000G.EUR</code></pre>
-<pre><code>
+dbl (5): beta, se, N, P-value, Freq.A1.1000G.EUR
+
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-<pre class="r"><code>X2 &lt;- read_tsv(&quot;ftp://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/vanderHarstP_29212778_GCST005194/CAD_META.gz&quot;)</code></pre>
-<pre><code>Rows: 7947837 Columns: 18</code></pre>
-<pre><code>── Column specification ────────────────────────────────────────────────────────
+<pre class="r"><code>X2 &lt;- read_tsv(&quot;https://ftp.ebi.ac.uk/pub/databases/gwas/summary_statistics/GCST005001-GCST006000/GCST005194/CAD_META.gz&quot;)</code></pre>
+<pre><code>Rows: 7947837 Columns: 18
+── Column specification ────────────────────────────────────────────────────────
 Delimiter: &quot;\t&quot;
 chr  (5): MarkerName, Allele1, Allele2, Direction, oldID
-dbl (13): Freq1, FreqSE, MinFreq, MaxFreq, Effect, StdErr, P-value, HetISq, ...</code></pre>
-<pre><code>
+dbl (13): Freq1, FreqSE, MinFreq, MaxFreq, Effect, StdErr, P-value, HetISq, ...
+
 ℹ Use `spec()` to retrieve the full column specification for this data.
 ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.</code></pre>
-<p>CAUSE needs the following information from each data set: SNP or variant ID, effect size, and standard error, effect allele and other allele. We provide a simple function that will merge data sets and produce a <code>cause_data</code> object that can be used with later functions. This step and the rest of the analysis are done in R.</p>
-<p>The function <code>gwas_merge</code> will merge two data sets and and align effect sizes to correspond to the same allele. It will remove variants with ambiguous alleles (G/C or A/T) or with alleles that do not match between data sets (e.g A/G in one data set and A/C in the other). It will also remove variants that are duplicated in either data set. It will not remove variants that are simply strand flipped between the two data sets (e. g. A/C in one data set, T/G in the other). If p-values are available it will accept those but they are not required. If p-values are missing, be default they will be computed using a normal approximation but this can be bypassed by setting <code>compute_._pval = FALSE</code>. p-values are only used in the LD pruning step.</p>
+<p>CAUSE needs the following information from each data set: SNP or
+variant ID, effect size, and standard error, effect allele and other
+allele. We provide a simple function that will merge data sets and
+produce a <code>cause_data</code> object that can be used with later
+functions. This step and the rest of the analysis are done in R.</p>
+<p>The function <code>gwas_merge</code> will merge two data sets and and
+align effect sizes to correspond to the same allele. It will remove
+variants with ambiguous alleles (G/C or A/T) or with alleles that do not
+match between data sets (e.g A/G in one data set and A/C in the other).
+It will also remove variants that are duplicated in either data set. It
+will not remove variants that are simply strand flipped between the two
+data sets (e. g. A/C in one data set, T/G in the other). If p-values are
+available it will accept those but they are not required. If p-values
+are missing, be default they will be computed using a normal
+approximation but this can be bypassed by setting
+<code>compute_._pval = FALSE</code>. p-values are only used in the LD
+pruning step.</p>
 <p>LDL column headers:</p>
 <ul>
 <li>SNP: rsid</li>
@@ -1408,7 +1549,9 @@ dbl (13): Freq1, FreqSE, MinFreq, MaxFreq, Effect, StdErr, P-value, HetISq, ...<
 <li>Other Allele: Allele2</li>
 <li>p-value (optional): P-value</li>
 </ul>
-<p>If the p-value column in either data set is missing, the <code>pval_cols</code> argument can be omitted or one of the elements can be NA.</p>
+<p>If the p-value column in either data set is missing, the
+<code>pval_cols</code> argument can be omitted or one of the elements
+can be NA.</p>
 <pre class="r"><code>X &lt;- gwas_merge(X1, X2, snp_name_cols = c(&quot;rsid&quot;, &quot;oldID&quot;), 
                        beta_hat_cols = c(&quot;beta&quot;, &quot;Effect&quot;), 
                        se_cols = c(&quot;se&quot;, &quot;StdErr&quot;), 
@@ -1418,21 +1561,23 @@ dbl (13): Freq1, FreqSE, MinFreq, MaxFreq, Effect, StdErr, P-value, HetISq, ...<
 <pre><code>Formatting X1
 There are  2437751  variants.
 Removing  794  duplicated variants leaving  2436956 variants.
-Removing  1  variants with illegal alleles leaving  2436956 variants.
+No variants have illegal alleles.
 Removed  375645  variants with ambiguous strand.
 Flipping strand and effect allele so A1 is always A
 Returning  2061311  variants.
 Formatting X2
 There are  7947837  variants.
 Removing  13  duplicated variants leaving  7947811 variants.
-Removing  1  variants with illegal alleles leaving  7947811 variants.
+No variants have illegal alleles.
 Removed  1202723  variants with ambiguous strand.
 Flipping strand and effect allele so A1 is always A
 Returning  6745088  variants.
 After merging and removing variants with inconsistent alleles,  there are  2023354  variants that are present in both studies and can be used with CAUSE.</code></pre>
-<p>Alternatively, you can download already formatted data <a href="https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_merged.RDS">here</a> and read it in using <code>readRDS</code>.</p>
-<pre class="r"><code>system(&quot;mkdir example_data/&quot;)
-download.file(&quot;https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_merged.RDS&quot;, destfile = &quot;example_data/LDL_CAD_merged.RDS&quot;)</code></pre>
+<p>Alternatively, you can download already formatted data <a
+href="https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_merged.RDS">here</a>
+and read it in using <code>readRDS</code>.</p>
+<pre class="r"><code>dir.create(&quot;example_data&quot;, showWarnings = FALSE)
+download.file(&quot;https://github.com/jean997/cause/raw/master/example_data/LDL_CAD_merged.RDS&quot;, destfile = &quot;example_data/LDL_CAD_merged.RDS&quot;, mode = &quot;wb&quot;)</code></pre>
 <pre class="r"><code>X &lt;- readRDS(&quot;example_data/LDL_CAD_merged.RDS&quot;)</code></pre>
 <pre class="r"><code>head(X)</code></pre>
 <pre><code>        snp beta_hat_1   seb1      p1 beta_hat_2   seb2 A1 A2        p2
@@ -1442,20 +1587,45 @@ download.file(&quot;https://github.com/jean997/cause/blob/master/example_data/LD
 4  rs737657     0.0084 0.0054 0.08428     0.0195 0.0058  A  G 0.0007519
 5 rs7086391    -0.0075 0.0067 0.26890     0.0115 0.0072  A  G 0.1088000
 6  rs878177    -0.0073 0.0055 0.13760    -0.0225 0.0059  A  G 0.0001398</code></pre>
-<p>There are likely more efficient ways to do this merge. If you would like to process the data yourself, you can construct a <code>cause_data</code> object from a data frame using the constructor <code>new_cause_data(X)</code> where <code>X</code> is any data frame that includes the columns <code>snp</code>, <code>beta_hat_1</code>, <code>seb1</code>, <code>beta_hat_2</code>, and <code>seb2</code>.</p>
+<p>There are likely more efficient ways to do this merge. If you would
+like to process the data yourself, you can construct a
+<code>cause_data</code> object from a data frame using the constructor
+<code>new_cause_data(X)</code> where <code>X</code> is any data frame
+that includes the columns <code>snp</code>, <code>beta_hat_1</code>,
+<code>seb1</code>, <code>beta_hat_2</code>, and <code>seb2</code>.</p>
 </div>
 <div id="step-2-calculate-nuisance-parameters" class="section level2">
 <h2>Step 2: Calculate nuisance parameters</h2>
-<p>The next step is to estimate the parameters that define the prior distribution of <span class="math inline">\(\beta_{M}\)</span> and <span class="math inline">\(\theta\)</span> and to estimate <span class="math inline">\(\rho\)</span>, the correlation between summary statistics that is due to sample overlap or population structure. We will do this with a random subset of 1,000,000 variants since our data set is large. <code>est_cause_params</code> estimates the nuisance parameters by finding the maximum a posteriori estimate of <span class="math inline">\(\rho\)</span> and the mixing parameters when <span class="math inline">\(\gamma = \eta = 0\)</span>. This step takes a several minutes.</p>
+<p>The next step is to estimate the parameters that define the prior
+distribution of <span class="math inline">\(\beta_{M}\)</span> and <span
+class="math inline">\(\theta\)</span> and to estimate <span
+class="math inline">\(\rho\)</span>, the correlation between summary
+statistics that is due to sample overlap or population structure. We
+will do this with a random subset of 1,000,000 variants since our data
+set is large. <code>est_cause_params</code> estimates the nuisance
+parameters by finding the maximum a posteriori estimate of <span
+class="math inline">\(\rho\)</span> and the mixing parameters when <span
+class="math inline">\(\gamma = \eta = 0\)</span>. This step takes a
+several minutes.</p>
 <pre class="r"><code>set.seed(100)
 varlist &lt;- with(X, sample(snp, size=1000000, replace=FALSE))
 params &lt;- est_cause_params(X, varlist)</code></pre>
 <pre><code>Estimating CAUSE parameters with  1000000  variants.
-1 0.1233775 
-2 0.0005297492 
-3 6.181563e-06 
-4 4.140447e-08 </code></pre>
-<p>The object <code>params</code> is of class <code>cause_params</code> and contains information about the fit as well as the maximum a posteriori estimates of the mixing parameters (<span class="math inline">\(\pi\)</span>) and <span class="math inline">\(\rho\)</span>. The object <code>params$mix_grid</code> is a data frame defining the distribution of summary statistics. The column <code>S1</code> is the variance for trait 1 (<span class="math inline">\(M\)</span>), the column <code>S2</code> is the variance for trait 2 (<span class="math inline">\(Y\)</span>) and the column <code>pi</code> is the mixture proportion assigned to that variance combination.</p>
+1 0.1233774 
+2 0.0005297505 
+3 6.182233e-06 
+4 4.135654e-08 </code></pre>
+<p>The object <code>params</code> is of class <code>cause_params</code>
+and contains information about the fit as well as the maximum a
+posteriori estimates of the mixing parameters (<span
+class="math inline">\(\pi\)</span>) and <span
+class="math inline">\(\rho\)</span>. The object
+<code>params$mix_grid</code> is a data frame defining the distribution
+of summary statistics. The column <code>S1</code> is the variance for
+trait 1 (<span class="math inline">\(M\)</span>), the column
+<code>S2</code> is the variance for trait 2 (<span
+class="math inline">\(Y\)</span>) and the column <code>pi</code> is the
+mixture proportion assigned to that variance combination.</p>
 <pre class="r"><code>class(params)</code></pre>
 <pre><code>[1] &quot;cause_params&quot;</code></pre>
 <pre class="r"><code>names(params)</code></pre>
@@ -1468,28 +1638,82 @@ params &lt;- est_cause_params(X, varlist)</code></pre>
 1 0.000000000 0.000000000 0.3105286679
 2 0.000000000 0.003440730 0.2381082081
 3 0.000000000 0.004865928 0.1490899384
-4 0.003533615 0.004865928 0.1660234991
+4 0.003533615 0.004865928 0.1660234992
 5 0.004997287 0.009731855 0.1177553305
 6 0.019989147 0.009731855 0.0006521846</code></pre>
-<p>In this case, we have estimated that 31% of variants have trait 1 variance and trait 2 equal to 0 meaning that they have no association with either trait.</p>
-<p>Tip: Do not try to estimate the nuisance parameters with substantially fewer than 100,000 variants. This can lead to poor estimates of the mixing parameters whih leads to bad model comparisons.</p>
-<p>If you don’t want to wait for this step, the parameters object can be downloaded from <a href="https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS">here</a> using</p>
-<pre class="r"><code>download.file(&quot;https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS&quot;, destfile = &quot;example_data/LDL_CAD_params.RDS&quot;)
+<p>In this case, we have estimated that 31% of variants have trait 1
+variance and trait 2 equal to 0 meaning that they have no association
+with either trait.</p>
+<p>Tip: Do not try to estimate the nuisance parameters with
+substantially fewer than 100,000 variants. This can lead to poor
+estimates of the mixing parameters which leads to bad model
+comparisons.</p>
+<p>If you don’t want to wait for this step, the parameters object can be
+downloaded from <a
+href="https://github.com/jean997/cause/blob/master/example_data/LDL_CAD_params.RDS">here</a>
+using</p>
+<pre class="r"><code>download.file(&quot;https://github.com/jean997/cause/raw/master/example_data/LDL_CAD_params.RDS&quot;, destfile = &quot;example_data/LDL_CAD_params.RDS&quot;, mode = &quot;wb&quot;)
 params &lt;- readRDS(&quot;example_data/LDL_CAD_params.RDS&quot;)</code></pre>
 </div>
 <div id="step-3-ld-pruning" class="section level2">
 <h2>Step 3: LD Pruning</h2>
-<p>We estimate CAUSE posterior distributions using an LD pruned set of variants, prioritizing variants with low trait <span class="math inline">\(M\)</span> (LDL) <span class="math inline">\(p\)</span>-values.</p>
-<p>The easiest way is to use Plink to perform LD clumping. The <code>ieugwasr</code> package provides a convenient R interface to Plink. This method is fast but requires a reference sample which can be accessed through an API using <code>ieugwasr::ld_clump</code> (see help for that function). You can download also download reference data from <a href="http://fileserve.mrcieu.ac.uk/ld/1kg.v3.tgz">here</a>. That file will need to be unzipped.</p>
-<p>An alternative is to use a built in function in the CAUSE R pacakge and precomputed pairwise estimates of <span class="math inline">\(r^2\)</span>. This is the method we used in our paper, coupled with LD estimates 1000 Genomes European samples computed via LDshrink. This method is slow but lets you use any LD estimates you want. We show how to do this in a section at the end of this document.</p>
-<p>In either case, we prioritize variants based on their trait 1 p-value. We can limit ourselves to SNPs with trait 1 p-value less than 0.001 since we will use that threshold for estimating the CAUSE posteriors in the next step. If you use a higher threshold in the next step, you should also use a higher threshold in the pruning step. It is ok to have a lower threshold in the posterior estimation step than in the pruning step. In this case, the original GWAS data for LDL contains p-values se we use these. However, if these are missing you can compute approximate p-values using a normal approximation.</p>
+<p>We estimate CAUSE posterior distributions using an LD pruned set of
+variants, prioritizing variants with low trait <span
+class="math inline">\(M\)</span> (LDL) <span
+class="math inline">\(p\)</span>-values.</p>
+<p>The easiest way is to use Plink to perform LD clumping. The
+<code>ieugwasr</code> package provides a convenient R interface to
+Plink. This method is fast but requires a reference sample which can be
+accessed through an API using <code>ieugwasr::ld_clump</code> (see help
+for that function). You can download also download reference data from
+<a href="http://fileserve.mrcieu.ac.uk/ld/1kg.v3.tgz">here</a>. That
+file will need to be unzipped.</p>
+<p>An alternative is to use a built in function in the CAUSE R pacakge
+and precomputed pairwise estimates of <span
+class="math inline">\(r^2\)</span>. This is the method we used in our
+paper, coupled with LD estimates 1000 Genomes European samples computed
+via LDshrink. This method is slow but lets you use any LD estimates you
+want. We show how to do this in a section at the end of this
+document.</p>
+<p>In either case, we prioritize variants based on their trait 1
+p-value. We can limit ourselves to SNPs with trait 1 p-value less than
+0.001 since we will use that threshold for estimating the CAUSE
+posteriors in the next step. If you use a higher threshold in the next
+step, you should also use a higher threshold in the pruning step. It is
+ok to have a lower threshold in the posterior estimation step than in
+the pruning step. In this case, the original GWAS data for LDL contains
+p-values se we use these. However, if these are missing you can compute
+approximate p-values using a normal approximation.</p>
 <div id="ld-pruning-using-plink" class="section level3">
 <h3>LD pruning using Plink</h3>
-<p>The following code performs LD pruning using the <code>ieugwasr</code> wrapper to Plink LD clumping function. If you have Plink already installed, you can replace the path in <code>plink_bin</code> with a path to your local installation. To use the code below, you will need the <code>genetics.binaRies</code> package which can be installed with <code>devtools::install_github("explodecomputer/genetics.binaRies")</code>. If you want to use local reference data, you can set the <code>bfile</code> option of <code>ld_clump</code> (see <code>?ld_clump</code>).</p>
+<p>The following code performs LD pruning using the
+<code>ieugwasr</code> wrapper to Plink LD clumping function. If you have
+Plink already installed, you can replace the path in
+<code>plink_bin</code> with a path to your local installation. To use
+the code below, you will need the <code>genetics.binaRies</code> package
+which can be installed with
+<code>devtools::install_github("explodecomputer/genetics.binaRies")</code>.
+If you want to use local reference data, you can set the
+<code>bfile</code> option of <code>ld_clump</code> (see
+<code>?ld_clump</code>).</p>
+<p>Note: the OpenGWAS API used by <code>ld_clump</code> when
+<code>bfile</code> is not set now requires an access token. To get one,
+sign in at <a
+href="https://api.opengwas.io/profile/">api.opengwas.io/profile</a>,
+generate a token, and add the line
+<code>OPENGWAS_JWT=&lt;your token&gt;</code> to your
+<code>.Renviron</code> file (you can open it with
+<code>usethis::edit_r_environ()</code>), then restart R.
+<code>ieugwasr::get_opengwas_jwt()</code> should then return your token.
+Alternatively, download the reference data linked above and pass its
+path (without the file extension) to the <code>bfile</code> argument,
+for example <code>bfile = "path/to/EUR"</code> for the European panel;
+this does not use the API.</p>
 <pre class="r"><code>r2_thresh = 0.01
 pval_thresh = 1e-3
 
 X_clump &lt;- X %&gt;%
+           filter(p1 &lt; pval_thresh) %&gt;%
            rename(rsid = snp,
                   pval = p1) %&gt;%
            ieugwasr::ld_clump(dat = .,
@@ -1497,68 +1721,97 @@ X_clump &lt;- X %&gt;%
                      clump_p = pval_thresh,
                      plink_bin = genetics.binaRies::get_plink_binary(), 
                      pop = &quot;EUR&quot;)</code></pre>
-<pre><code>API: public: http://gwas-api.mrcieu.ac.uk/</code></pre>
 <pre><code>Please look at vignettes for options on running this locally if you need to run many instances of this command.</code></pre>
-<pre><code>Clumping Zieg5o, 2023354 variants, using EUR population reference</code></pre>
-<pre><code>Server code: 502; Server is possibly experiencing traffic, trying again...</code></pre>
-<pre><code>Retry succeeded!</code></pre>
-<pre><code>Removing 2022635 of 2023354 variants due to LD with other variants or absence from LD reference panel</code></pre>
+<pre><code>Clumping Zieg5o, 10522 variants, using EUR population reference</code></pre>
+<pre><code>Removing 9804 of 10522 variants due to LD with other variants or absence from LD reference panel</code></pre>
 <pre class="r"><code>top_vars &lt;- X_clump$rsid</code></pre>
-<p>Here <code>r2_thresh</code> is the <span class="math inline">\(r^2\)</span> threshold you would like to use and <code>pval_thresh</code> is the p-value threshold you will use to compute the CAUSE posteriors. We recommend using a lower <span class="math inline">\(r^2\)</span> threshold for plink LD clumping than for LD clumping based on estimates from LDshrink, since these are not shrunken.</p>
+<p>Here <code>r2_thresh</code> is the <span
+class="math inline">\(r^2\)</span> threshold you would like to use and
+<code>pval_thresh</code> is the p-value threshold you will use to
+compute the CAUSE posteriors. We filter to variants with trait <span
+class="math inline">\(M\)</span> <span
+class="math inline">\(p\)</span>-value below <code>pval_thresh</code>
+before clumping. <code>ld_clump</code> sends every variant it is given
+to the OpenGWAS API, and the full set of about 2 million variants is too
+large a query; variants above the threshold would be discarded by
+clumping anyway. We recommend using a lower <span
+class="math inline">\(r^2\)</span> threshold for plink LD clumping than
+for LD clumping based on estimates from LDshrink, since these are not
+shrunken.</p>
 </div>
 </div>
 <div id="step-4-fit-cause" class="section level2">
 <h2>Step 4: Fit CAUSE</h2>
-<p>Now that we have formatted data, an LD pruned set of variants, and nuisance parameters estimated, we can fit CAUSE. The function <code>cause</code> estimates posterior distributions under the sharing and causal models and calculates the ELPD for both models as well as for the null model in which there is neither a causal or a shared factor effect. This might take 5-10 minutes.</p>
+<p>Now that we have formatted data, an LD pruned set of variants, and
+nuisance parameters estimated, we can fit CAUSE. The function
+<code>cause</code> estimates posterior distributions under the sharing
+and causal models and calculates the ELPD for both models as well as for
+the null model in which there is neither a causal or a shared factor
+effect. This might take 5-10 minutes.</p>
 <pre class="r"><code>res &lt;- cause(X=X, variants = top_vars, param_ests = params)</code></pre>
-<pre><code>Estimating CAUSE posteriors using  719  variants.
+<pre><code>Estimating CAUSE posteriors using  718  variants.
 Fitting confounder only model.
-Setting Ranges
-Refining Grid
+Setting ranges
+Refining grid
 Fitting causal model.
-Setting Ranges
-Refining Grid</code></pre>
+Setting ranges
+Refining grid</code></pre>
 <div id="pareto-k-diagnostics-warning" class="section level3">
 <h3>Pareto k diagnostics warning</h3>
-<p>Occasionally we see a warining about Pareto k diagnostics. This comes from the estimate of the elpd from the <code>loo</code> package. Usually we do not worry about it if there are few problematic samples for more details see help(‘pareto-k-diagnostic’). The <code>loo</code> objects are stored in a three element list <code>res$loos</code>. The first element is empty, the second element corresponds to the sharing model and the third element corresponds to the causal model. To print the Pareto k tables for the CAUSE models use</p>
+<p>Occasionally we see a warining about Pareto k diagnostics. This comes
+from the estimate of the elpd from the <code>loo</code> package. Usually
+we do not worry about it if there are few problematic samples for more
+details see help(‘pareto-k-diagnostic’). The <code>loo</code> objects
+are stored in a three element list <code>res$loos</code>. The first
+element is empty, the second element corresponds to the sharing model
+and the third element corresponds to the causal model. To print the
+Pareto k tables for the CAUSE models use</p>
 <pre class="r"><code>res$loos[[2]]</code></pre>
 <pre><code>
-Computed from 1000 by 719 log-likelihood matrix
+Computed from 1000 by 718 log-likelihood matrix.
 
          Estimate    SE
-elpd_loo    990.5  59.2
+elpd_loo    988.0  59.2
 p_loo         0.7   0.1
-looic     -1981.0 118.5
+looic     -1976.0 118.5
 ------
-Monte Carlo SE of elpd_loo is 0.0.
+MCSE of elpd_loo is 0.0.
+MCSE and ESS estimates assume independent draws (r_eff=1).
 
-All Pareto k estimates are good (k &lt; 0.5).
+All Pareto k estimates are good (k &lt; 0.67).
 See help(&#39;pareto-k-diagnostic&#39;) for details.</code></pre>
 <pre class="r"><code>loo::pareto_k_table(res$loos[[2]])</code></pre>
 <pre><code>
-All Pareto k estimates are good (k &lt; 0.5).</code></pre>
+All Pareto k estimates are good (k &lt; 0.67).</code></pre>
 <pre class="r"><code>res$loos[[3]]</code></pre>
 <pre><code>
-Computed from 1000 by 719 log-likelihood matrix
+Computed from 1000 by 718 log-likelihood matrix.
 
          Estimate    SE
-elpd_loo    997.6  58.9
+elpd_loo    995.1  58.9
 p_loo         0.6   0.0
-looic     -1995.2 117.8
+looic     -1990.2 117.8
 ------
-Monte Carlo SE of elpd_loo is 0.0.
+MCSE of elpd_loo is 0.0.
+MCSE and ESS estimates assume independent draws (r_eff=1).
 
-All Pareto k estimates are good (k &lt; 0.5).
+All Pareto k estimates are good (k &lt; 0.67).
 See help(&#39;pareto-k-diagnostic&#39;) for details.</code></pre>
 <pre class="r"><code>loo::pareto_k_table(res$loos[[3]])</code></pre>
 <pre><code>
-All Pareto k estimates are good (k &lt; 0.5).</code></pre>
-<p>In some cases the problem can be resolved by fitting with more variants. If you are fitting with fewer than 1000 variants you could consider raising the p-value or <span class="math inline">\(r^2\)</span> thresholds and verifying that both studies have genome-wide coverage.</p>
+All Pareto k estimates are good (k &lt; 0.67).</code></pre>
+<p>In some cases the problem can be resolved by fitting with more
+variants. If you are fitting with fewer than 1000 variants you could
+consider raising the p-value or <span class="math inline">\(r^2\)</span>
+thresholds and verifying that both studies have genome-wide
+coverage.</p>
 </div>
 </div>
 <div id="step-5-look-at-results" class="section level2">
 <h2>Step 5: Look at Results</h2>
-<p>The resulting <code>cause</code> object contains an object for the partial sharing model fit (<code>sharing</code>), and object for the causal model fit (<code>causal</code>) and a table of ELPD results.</p>
+<p>The resulting <code>cause</code> object contains an object for the
+partial sharing model fit (<code>sharing</code>), and object for the
+causal model fit (<code>causal</code>) and a table of ELPD results.</p>
 <pre class="r"><code>class(res)</code></pre>
 <pre><code>[1] &quot;cause&quot;</code></pre>
 <pre class="r"><code>names(res)</code></pre>
@@ -1566,9 +1819,9 @@ All Pareto k estimates are good (k &lt; 0.5).</code></pre>
 [8] &quot;qbeta&quot;  </code></pre>
 <pre class="r"><code>res$elpd</code></pre>
 <pre><code>   model1  model2 delta_elpd se_delta_elpd         z
-1    null sharing -29.660651      5.588301 -5.307633
-2    null  causal -36.735730      7.092086 -5.179821
-3 sharing  causal  -7.075079      1.631256 -4.337198</code></pre>
+1    null sharing -29.383275      5.521525 -5.321587
+2    null  causal -36.450024      7.037265 -5.179573
+3 sharing  causal  -7.066749      1.640979 -4.306422</code></pre>
 <pre class="r"><code>class(res$sharing)</code></pre>
 <pre><code>[1] &quot;cause_post&quot;</code></pre>
 <pre class="r"><code>class(res$causal)</code></pre>
@@ -1576,12 +1829,20 @@ All Pareto k estimates are good (k &lt; 0.5).</code></pre>
 <p>The <code>elpd</code> table has the following columns:</p>
 <ul>
 <li>model1, model2: The models being compared</li>
-<li>delta_elpd: Estimated difference in elpd. If delta_elpd is negative, model 2 is a better fit</li>
+<li>delta_elpd: Estimated difference in elpd. If delta_elpd is negative,
+model 2 is a better fit</li>
 <li>se_delta_elpd: Estimated standard error of delta_elpd</li>
-<li>z: delta_elpd/se_delta_elpd. A z-score that can be compared to a normal distribution to test if the difference in model fit is significant.</li>
+<li>z: delta_elpd/se_delta_elpd. A z-score that can be compared to a
+normal distribution to test if the difference in model fit is
+significant.</li>
 </ul>
-<p>In this case we see that the causal model is significantly better than the sharing model from the thrid line of the table. The <span class="math inline">\(z\)</span>-score is -4.34 corresponding to a p-value of 7.2^{-6}.</p>
-<p>For each model (partial sharing and full) we can plot the posterior distributions of the parameters. Dotted lines show the prior distributions.</p>
+<p>In this case we see that the causal model is significantly better
+than the sharing model from the thrid line of the table. The <span
+class="math inline">\(z\)</span>-score is -4.31 corresponding to a
+p-value of 8.3^{-6}.</p>
+<p>For each model (partial sharing and full) we can plot the posterior
+distributions of the parameters. Dotted lines show the prior
+distributions.</p>
 <pre class="r"><code>plot(res$sharing)</code></pre>
 <p><img src="figure/ldl_cad.Rmd/plot1-1.png" width="672" style="display: block; margin: auto;" /></p>
 <p>
@@ -1606,6 +1867,17 @@ Date
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+<a href="https://github.com/jean997/cause/blob/754d9321b25dca182c360e6631f90acaf74945f3/docs/figure/ldl_cad.Rmd/plot1-1.png" target="_blank">754d932</a>
+</td>
+<td>
+Jean Morrison
+</td>
+<td>
+2021-11-29
+</td>
+</tr>
 <tr>
 <td>
 <a href="https://github.com/jean997/cause/blob/05b1882c3b4bb8ae03f0eab05b6ec880750a1247/docs/figure/ldl_cad.Rmd/plot1-1.png" target="_blank">05b1882</a>
@@ -1658,7 +1930,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1669,7 +1941,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1680,7 +1952,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1779,6 +2051,17 @@ Date
 <tbody>
 <tr>
 <td>
+<a href="https://github.com/jean997/cause/blob/754d9321b25dca182c360e6631f90acaf74945f3/docs/figure/ldl_cad.Rmd/plot1-2.png" target="_blank">754d932</a>
+</td>
+<td>
+Jean Morrison
+</td>
+<td>
+2021-11-29
+</td>
+</tr>
+<tr>
+<td>
 <a href="https://github.com/jean997/cause/blob/05b1882c3b4bb8ae03f0eab05b6ec880750a1247/docs/figure/ldl_cad.Rmd/plot1-2.png" target="_blank">05b1882</a>
 </td>
 <td>
@@ -1829,7 +2112,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1840,7 +2123,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1851,7 +2134,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -1924,14 +2207,27 @@ Jean Morrison
 </table>
 </div>
 </div>
-<p>The <code>summary</code> method will summarize the posterior medians and credible intervals.</p>
+<p>The <code>summary</code> method will summarize the posterior medians
+and credible intervals.</p>
 <pre class="r"><code>summary(res, ci_size=0.95)</code></pre>
-<pre><code>p-value testing that causal model is a better fit:  7.2e-06 
+<pre><code>p-value testing that causal model is a better fit:  8.3e-06 
+Local false sign rate for gamma in the causal model:  1.7e-07 
 Posterior medians and  95 % credible intervals:
      model     gamma              eta                   q                  
-[1,] &quot;Sharing&quot; NA                 &quot;0.39 (0.3, 0.51)&quot;    &quot;0.62 (0.43, 0.79)&quot;
+[1,] &quot;Sharing&quot; NA                 &quot;0.39 (0.29, 0.51)&quot;   &quot;0.62 (0.42, 0.79)&quot;
 [2,] &quot;Causal&quot;  &quot;0.32 (0.24, 0.4)&quot; &quot;-0.03 (-1.28, 0.91)&quot; &quot;0.03 (0, 0.24)&quot;   </code></pre>
-<p>The <code>plot</code> method applied to a <code>cause</code> object will arrange all of this information on one spread.</p>
+<p>New in 2026: The summary method now also reports the local false sign
+rate for gamma in the causal model. This can be used as a less
+conservative alternative to the elpd p-value. Please note that the elpd
+p-value is evaluated in the paper. The local false sign rate for gamma
+is the proportion of the posterior for gamma that is on the other side
+of zero. This can be interpreted as the posterior probability that the
+sign of the point estimate for gamma is incorrect, given the causal
+model. To extract this number directly, use</p>
+<pre class="r"><code>cause_lfsr(res$causal, param = &quot;gamma&quot;)</code></pre>
+<pre><code>[1] 1.743941e-07</code></pre>
+<p>The <code>plot</code> method applied to a <code>cause</code> object
+will arrange all of this information on one spread.</p>
 <pre class="r"><code>plot(res)</code></pre>
 <p><img src="figure/ldl_cad.Rmd/plot2-1.png" width="672" style="display: block; margin: auto;" /></p>
 <p>
@@ -1956,6 +2252,17 @@ Date
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+<a href="https://github.com/jean997/cause/blob/754d9321b25dca182c360e6631f90acaf74945f3/docs/figure/ldl_cad.Rmd/plot2-1.png" target="_blank">754d932</a>
+</td>
+<td>
+Jean Morrison
+</td>
+<td>
+2021-11-29
+</td>
+</tr>
 <tr>
 <td>
 <a href="https://github.com/jean997/cause/blob/05b1882c3b4bb8ae03f0eab05b6ec880750a1247/docs/figure/ldl_cad.Rmd/plot2-1.png" target="_blank">05b1882</a>
@@ -2019,7 +2326,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2030,7 +2337,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2041,7 +2348,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2114,7 +2421,10 @@ Jean Morrison
 </table>
 </div>
 </div>
-<p>The <code>plot</code> method can also produce scatter plots of the data showing for each model, the probability that each variant is acting through the shared factor and the contribution of each variant to the ELPD test statistic.</p>
+<p>The <code>plot</code> method can also produce scatter plots of the
+data showing for each model, the probability that each variant is acting
+through the shared factor and the contribution of each variant to the
+ELPD test statistic.</p>
 <pre class="r"><code>plot(res, type=&quot;data&quot;)</code></pre>
 <p><img src="figure/ldl_cad.Rmd/plot3-1.png" width="672" style="display: block; margin: auto;" /></p>
 <p>
@@ -2139,6 +2449,17 @@ Date
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>
+<a href="https://github.com/jean997/cause/blob/754d9321b25dca182c360e6631f90acaf74945f3/docs/figure/ldl_cad.Rmd/plot3-1.png" target="_blank">754d932</a>
+</td>
+<td>
+Jean Morrison
+</td>
+<td>
+2021-11-29
+</td>
+</tr>
 <tr>
 <td>
 <a href="https://github.com/jean997/cause/blob/05b1882c3b4bb8ae03f0eab05b6ec880750a1247/docs/figure/ldl_cad.Rmd/plot3-1.png" target="_blank">05b1882</a>
@@ -2224,7 +2545,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2235,7 +2556,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2246,7 +2567,7 @@ Jean Morrison
 Jean Morrison
 </td>
 <td>
-2019-06-25
+2019-06-24
 </td>
 </tr>
 <tr>
@@ -2289,141 +2610,185 @@ Jean Morrison
 </div>
 <div id="ld-pruning-using-built-in-function" class="section level2">
 <h2>LD pruning using built in function</h2>
-<p>The function <code>ld_prune</code> uses a greedy algorithm that selects the variant with the lowest LDL p-value and removes all variants in LD with the selected variant and then repeats until no variants are left. This step requires LD estimates. You can download estimates made in the 1000 Genomes CEU population <a href="https://zenodo.org/record/1464357#.W8a-fxROmV4">here</a>. We first demonstrate use of the function for one chromosome and then show an example of how to parallelize the analysis over all 22 autosomes.</p>
-<pre class="r"><code>download.file(&quot;https://zenodo.org/record/1464357/files/chr22_AF0.05_0.1.RDS?download=1&quot;, destfile = &quot;example_data/chr22_AF0.05_0.1.RDS&quot;)
-download.file(&quot;https://zenodo.org/record/1464357/files/chr22_AF0.05_snpdata.RDS?download=1&quot;, destfile=&quot;example_data/chr22_AF0.05_snpdata.RDS&quot;)</code></pre>
+<p>The function <code>ld_prune</code> uses a greedy algorithm that
+selects the variant with the lowest LDL p-value and removes all variants
+in LD with the selected variant and then repeats until no variants are
+left. This step requires LD estimates. You can download estimates made
+in the 1000 Genomes CEU population <a
+href="https://zenodo.org/record/1464357#.W8a-fxROmV4">here</a>. We first
+demonstrate use of the function for one chromosome and then show an
+example of how to parallelize the analysis over all 22 autosomes.</p>
+<pre class="r"><code>download.file(&quot;https://zenodo.org/record/1464357/files/chr22_AF0.05_0.1.RDS?download=1&quot;, destfile = &quot;example_data/chr22_AF0.05_0.1.RDS&quot;, mode = &quot;wb&quot;)
+download.file(&quot;https://zenodo.org/record/1464357/files/chr22_AF0.05_snpdata.RDS?download=1&quot;, destfile=&quot;example_data/chr22_AF0.05_snpdata.RDS&quot;, mode = &quot;wb&quot;)</code></pre>
 <pre class="r"><code>ld &lt;- readRDS(&quot;example_data/chr22_AF0.05_0.1.RDS&quot;)
 snp_info &lt;- readRDS(&quot;example_data/chr22_AF0.05_snpdata.RDS&quot;)
 
-head(ld)</code></pre>
-<pre><code>      rowsnp      colsnp        r2
-1 rs62224609 rs376238049 0.9012642
-2 rs62224609  rs62224614 0.9907366
-3 rs62224609   rs7286962 0.9907366
-4 rs62224609  rs55926024 0.1103000
-5 rs62224609 rs117246541 0.9012642
-6 rs62224609  rs62224618 0.9907366</code></pre>
-<pre class="r"><code>head(snp_info)</code></pre>
-<pre><code># A tibble: 6 × 9
-     AF SNP         allele    chr      pos   snp_id region_id   map ld_snp_id
-  &lt;dbl&gt; &lt;chr&gt;       &lt;chr&gt;   &lt;int&gt;    &lt;int&gt;    &lt;int&gt;     &lt;int&gt; &lt;dbl&gt;     &lt;int&gt;
-1 0.884 rs62224609  T,C        22 16051249 79758556        22     0  79758556
-2 0.904 rs4965031   G,A        22 16052080 79758578        22     0  79758578
-3 0.646 rs375684679 A,AAAAC    22 16052167 79758584        22     0  79758584
-4 0.894 rs376238049 C,T        22 16052962 79758602        22     0  79758602
-5 0.934 rs200777521 C,A        22 16052986 79758604        22     0  79758604
-6 0.934 rs80167676  A,T        22 16053444 79758627        22     0  79758627</code></pre>
-<p>The <code>ld</code> data frame should contain the column names <code>rowsnp</code>, <code>colsnp</code>, and <code>r2</code>. The <code>snp_info</code> data frame contains information about all of the chromosome 22 variants with allele frequency greater than 0.05. The only piece of information we need from this data frame is the list of variants <code>snp_info$SNP</code> which provides the total list of variants used in the LD calculations.</p>
+head(ld)
+head(snp_info)</code></pre>
+<p>The <code>ld</code> data frame should contain the column names
+<code>rowsnp</code>, <code>colsnp</code>, and <code>r2</code>. The
+<code>snp_info</code> data frame contains information about all of the
+chromosome 22 variants with allele frequency greater than 0.05. The only
+piece of information we need from this data frame is the list of
+variants <code>snp_info$SNP</code> which provides the total list of
+variants used in the LD calculations.</p>
 <div id="ld-pruning-for-one-chromosome" class="section level3">
 <h3>LD pruning for one chromosome</h3>
-<p>The <code>ld_prune</code> function is somewhat flexible in its arguments, see <code>help(ld_prune)</code>.</p>
+<p>The <code>ld_prune</code> function is somewhat flexible in its
+arguments, see <code>help(ld_prune)</code>.</p>
 <pre class="r"><code>variants &lt;- X %&gt;% mutate(pval1 = 2*pnorm(abs(beta_hat_1/seb1), lower.tail=FALSE))
 pruned &lt;- ld_prune(variants = variants, 
                             ld = ld, total_ld_variants = snp_info$SNP, 
                             pval_cols = c(&quot;pval1&quot;), 
                             pval_thresh = c(1e-3))
 length(pruned)</code></pre>
-<p>If <code>length(pval_cols) =1</code>, <code>ld_prune</code> returns a vector of selected variants. If There are multipld <span class="math inline">\(p\)</span>-value columns provided, <code>ld_prune</code> will return a list of vectors, one for each column. The length of <code>pval_thresh</code> should be equal to the length of <code>pval_cols</code> and provides a threshold for each column. Excluding variants with high <span class="math inline">\(p\)</span>-values speeds up the pruning step. We can fit CAUSE without high <span class="math inline">\(p\)</span>-value variants because these variants have almost no influence on the posterior distributions or the ELPD test statistic. The exact value of the threshold isn’t important as long as it is fairly lenient. Including additional variants may slow down computation but shouldn’t change the results</p>
+<p>If <code>length(pval_cols) =1</code>, <code>ld_prune</code> returns a
+vector of selected variants. If There are multipld <span
+class="math inline">\(p\)</span>-value columns provided,
+<code>ld_prune</code> will return a list of vectors, one for each
+column. The length of <code>pval_thresh</code> should be equal to the
+length of <code>pval_cols</code> and provides a threshold for each
+column. Excluding variants with high <span
+class="math inline">\(p\)</span>-values speeds up the pruning step. We
+can fit CAUSE without high <span class="math inline">\(p\)</span>-value
+variants because these variants have almost no influence on the
+posterior distributions or the ELPD test statistic. The exact value of
+the threshold isn’t important as long as it is fairly lenient. Including
+additional variants may slow down computation but shouldn’t change the
+results</p>
 </div>
 <div id="parallelizing-over-chromosomes" class="section level3">
 <h3>Parallelizing over chromosomes</h3>
-<p>We highly recommend parallelizing for whole genome LD pruning. One way to do this is with the parallel pacakge, though this option uses a lot of memory. A better option is to submit separate jobs to nodes of a compute cluster and then combine results.</p>
-<p>If you are analyzing many phenotypes, the most efficient way to complete this step is to first obtain a list of variants present in all data sets and use only these variants in your analysis. You can then obtain an LD-pruned set of variants prioritized for low <span class="math inline">\(p\)</span>-values for each traits (<span class="math inline">\(N\)</span> lists if there are <span class="math inline">\(N\)</span> phenotypes). In any analysis, you will use the list of variants prioritized for the trait <span class="math inline">\(M\)</span> phenotype.</p>
-<p>Download the LD-pruned variant list for our example analysis: <a href="https://github.com/jean997/cause/blob/master/example_data/top_ldl_pruned_vars.RDS">top LDL list</a></p>
-<pre class="r"><code>download.file(&quot;https://github.com/jean997/cause/blob/master/example_data/top_ldl_pruned_vars.RDS&quot;, destfile = &quot;example_data/top_ldl_pruned_vars.RDS&quot;)</code></pre>
+<p>We highly recommend parallelizing for whole genome LD pruning. One
+way to do this is with the parallel pacakge, though this option uses a
+lot of memory. A better option is to submit separate jobs to nodes of a
+compute cluster and then combine results.</p>
+<p>If you are analyzing many phenotypes, the most efficient way to
+complete this step is to first obtain a list of variants present in all
+data sets and use only these variants in your analysis. You can then
+obtain an LD-pruned set of variants prioritized for low <span
+class="math inline">\(p\)</span>-values for each traits (<span
+class="math inline">\(N\)</span> lists if there are <span
+class="math inline">\(N\)</span> phenotypes). In any analysis, you will
+use the list of variants prioritized for the trait <span
+class="math inline">\(M\)</span> phenotype.</p>
+<p>Download the LD-pruned variant list for our example analysis: <a
+href="https://github.com/jean997/cause/blob/master/example_data/top_ldl_pruned_vars.RDS">top
+LDL list</a></p>
+<pre class="r"><code>download.file(&quot;https://github.com/jean997/cause/raw/master/example_data/top_ldl_pruned_vars.RDS&quot;, destfile = &quot;example_data/top_ldl_pruned_vars.RDS&quot;, mode = &quot;wb&quot;)</code></pre>
 <pre class="r"><code>sessionInfo()</code></pre>
-<pre><code>R version 4.1.1 (2021-08-10)
-Platform: x86_64-pc-linux-gnu (64-bit)
-Running under: Ubuntu 20.04.3 LTS
+<pre><code>R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
 
 Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
-LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 
 locale:
- [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
- [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
- [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
- [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
- [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+[1] en_US/en_US/en_US/C/en_US/en_US
+
+time zone: America/Los_Angeles
+tzcode source: internal
 
 attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 other attached packages:
-[1] cause_1.2.0.0327 dplyr_1.0.7      readr_2.0.2      workflowr_1.6.2 
+[1] cause_1.2.0.0335 dplyr_1.2.1      readr_2.2.0      workflowr_1.7.2 
 
 loaded via a namespace (and not attached):
- [1] Rcpp_1.0.7         invgamma_1.1       lattice_0.20-44    tidyr_1.1.3       
- [5] assertthat_0.2.1   rprojroot_2.0.2    digest_0.6.28      utf8_1.2.2        
- [9] truncnorm_1.0-8    R6_2.5.1           evaluate_0.14      highr_0.9         
-[13] httr_1.4.2         ggplot2_3.3.5      pillar_1.6.4       rlang_0.4.12      
-[17] curl_4.3.2         rstudioapi_0.13    irlba_2.3.3        whisker_0.4       
-[21] Matrix_1.3-4       rmarkdown_2.9      labeling_0.4.2     stringr_1.4.0     
-[25] loo_2.4.1          bit_4.0.4          munsell_0.5.0      mixsqp_0.3-43     
-[29] compiler_4.1.1     httpuv_1.6.1       xfun_0.24          pkgconfig_2.0.3   
-[33] SQUAREM_2021.1     ieugwasr_0.1.5     htmltools_0.5.2    tidyselect_1.1.1  
-[37] tibble_3.1.5       gridExtra_2.3      intervals_0.15.2   matrixStats_0.60.0
-[41] fansi_0.5.0        crayon_1.4.1       tzdb_0.1.2         later_1.3.0       
-[45] grid_4.1.1         jsonlite_1.7.2     gtable_0.3.0       lifecycle_1.0.1   
-[49] DBI_1.1.1          git2r_0.28.0       magrittr_2.0.1     scales_1.1.1      
-[53] RcppParallel_5.1.4 cli_3.0.1          stringi_1.7.5      vroom_1.5.5       
-[57] farver_2.1.0       fs_1.5.0           promises_1.2.0.1   ellipsis_0.3.2    
-[61] generics_0.1.0     vctrs_0.3.8        tools_4.1.1        bit64_4.0.5       
-[65] glue_1.4.2         purrr_0.3.4        hms_1.1.1          parallel_4.1.1    
-[69] fastmap_1.1.0      yaml_2.2.1         colorspace_2.0-2   ashr_2.2-47       
-[73] knitr_1.33        </code></pre>
+ [1] tensorA_0.36.2.1      gtable_0.3.6          xfun_0.55            
+ [4] bslib_0.9.0           ggplot2_4.0.3         processx_3.8.6       
+ [7] lattice_0.22-7        callr_3.7.6           tzdb_0.5.0           
+[10] vctrs_0.7.3           tools_4.5.2           ps_1.9.1             
+[13] generics_0.1.4        curl_7.0.0            parallel_4.5.2       
+[16] tibble_3.3.1          pkgconfig_2.0.3       Matrix_1.7-4         
+[19] checkmate_2.3.4       SQUAREM_2026.1        RColorBrewer_1.1-3   
+[22] S7_0.2.2              distributional_0.9.0  RcppParallel_5.1.11-1
+[25] lifecycle_1.0.5       truncnorm_1.0-9       compiler_4.5.2       
+[28] farver_2.1.2          stringr_1.6.0         git2r_0.36.2         
+[31] getPass_0.2-4         httpuv_1.6.16         htmltools_0.5.9      
+[34] sass_0.4.10           yaml_2.3.12           crayon_1.5.3         
+[37] later_1.4.4           pillar_1.11.1         jquerylib_0.1.4      
+[40] whisker_0.4.1         tidyr_1.3.2           cachem_1.1.0         
+[43] abind_1.4-8           posterior_1.7.0       tidyselect_1.2.1     
+[46] digest_0.6.39         stringi_1.8.9         purrr_1.2.2          
+[49] ashr_2.2-69           labeling_0.4.3        rprojroot_2.1.1      
+[52] fastmap_1.2.0         grid_4.5.2            cli_3.6.6            
+[55] invgamma_1.2          magrittr_2.0.5        loo_2.10.1           
+[58] withr_3.0.3           backports_1.5.0       scales_1.4.0         
+[61] promises_1.5.0        bit64_4.8.2           rmarkdown_2.30       
+[64] httr_1.4.7            matrixStats_1.5.0     bit_4.6.0            
+[67] otel_0.2.0            gridExtra_2.3         hms_1.1.4            
+[70] evaluate_1.0.5        knitr_1.50            irlba_2.4.1          
+[73] rlang_1.3.0           Rcpp_1.1.2            mixsqp_0.3-54        
+[76] glue_1.8.1            rstudioapi_0.17.1     vroom_1.7.1          
+[79] jsonlite_2.0.0        ieugwasr_1.1.0.9000   R6_2.6.1             
+[82] fs_1.6.6              intervals_0.15.5     </code></pre>
 <br>
 <p>
 <button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
-<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span> Session information
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
 </button>
 </p>
 <div id="workflowr-sessioninfo" class="collapse">
 <pre class="r"><code>sessionInfo()</code></pre>
-<pre><code>R version 4.1.1 (2021-08-10)
-Platform: x86_64-pc-linux-gnu (64-bit)
-Running under: Ubuntu 20.04.3 LTS
+<pre><code>R version 4.5.2 (2025-10-31)
+Platform: aarch64-apple-darwin20
+Running under: macOS Tahoe 26.7.3
 
 Matrix products: default
-BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
-LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3
+BLAS:   /System/Library/Frameworks/Accelerate.framework/Versions/A/Frameworks/vecLib.framework/Versions/A/libBLAS.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.5-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
 
 locale:
- [1] LC_CTYPE=en_US.UTF-8       LC_NUMERIC=C              
- [3] LC_TIME=en_US.UTF-8        LC_COLLATE=en_US.UTF-8    
- [5] LC_MONETARY=en_US.UTF-8    LC_MESSAGES=en_US.UTF-8   
- [7] LC_PAPER=en_US.UTF-8       LC_NAME=C                 
- [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-[11] LC_MEASUREMENT=en_US.UTF-8 LC_IDENTIFICATION=C       
+[1] en_US/en_US/en_US/C/en_US/en_US
+
+time zone: America/Los_Angeles
+tzcode source: internal
 
 attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base     
 
 other attached packages:
-[1] cause_1.2.0.0327 dplyr_1.0.7      readr_2.0.2      workflowr_1.6.2 
+[1] cause_1.2.0.0335 dplyr_1.2.1      readr_2.2.0      workflowr_1.7.2 
 
 loaded via a namespace (and not attached):
- [1] Rcpp_1.0.7         invgamma_1.1       lattice_0.20-44    tidyr_1.1.3       
- [5] assertthat_0.2.1   rprojroot_2.0.2    digest_0.6.28      utf8_1.2.2        
- [9] truncnorm_1.0-8    R6_2.5.1           evaluate_0.14      highr_0.9         
-[13] httr_1.4.2         ggplot2_3.3.5      pillar_1.6.4       rlang_0.4.12      
-[17] curl_4.3.2         rstudioapi_0.13    irlba_2.3.3        whisker_0.4       
-[21] Matrix_1.3-4       rmarkdown_2.9      labeling_0.4.2     stringr_1.4.0     
-[25] loo_2.4.1          bit_4.0.4          munsell_0.5.0      mixsqp_0.3-43     
-[29] compiler_4.1.1     httpuv_1.6.1       xfun_0.24          pkgconfig_2.0.3   
-[33] SQUAREM_2021.1     ieugwasr_0.1.5     htmltools_0.5.2    tidyselect_1.1.1  
-[37] tibble_3.1.5       gridExtra_2.3      intervals_0.15.2   matrixStats_0.60.0
-[41] fansi_0.5.0        crayon_1.4.1       tzdb_0.1.2         later_1.3.0       
-[45] grid_4.1.1         jsonlite_1.7.2     gtable_0.3.0       lifecycle_1.0.1   
-[49] DBI_1.1.1          git2r_0.28.0       magrittr_2.0.1     scales_1.1.1      
-[53] RcppParallel_5.1.4 cli_3.0.1          stringi_1.7.5      vroom_1.5.5       
-[57] farver_2.1.0       fs_1.5.0           promises_1.2.0.1   ellipsis_0.3.2    
-[61] generics_0.1.0     vctrs_0.3.8        tools_4.1.1        bit64_4.0.5       
-[65] glue_1.4.2         purrr_0.3.4        hms_1.1.1          parallel_4.1.1    
-[69] fastmap_1.1.0      yaml_2.2.1         colorspace_2.0-2   ashr_2.2-47       
-[73] knitr_1.33        </code></pre>
+ [1] tensorA_0.36.2.1      gtable_0.3.6          xfun_0.55            
+ [4] bslib_0.9.0           ggplot2_4.0.3         processx_3.8.6       
+ [7] lattice_0.22-7        callr_3.7.6           tzdb_0.5.0           
+[10] vctrs_0.7.3           tools_4.5.2           ps_1.9.1             
+[13] generics_0.1.4        curl_7.0.0            parallel_4.5.2       
+[16] tibble_3.3.1          pkgconfig_2.0.3       Matrix_1.7-4         
+[19] checkmate_2.3.4       SQUAREM_2026.1        RColorBrewer_1.1-3   
+[22] S7_0.2.2              distributional_0.9.0  RcppParallel_5.1.11-1
+[25] lifecycle_1.0.5       truncnorm_1.0-9       compiler_4.5.2       
+[28] farver_2.1.2          stringr_1.6.0         git2r_0.36.2         
+[31] getPass_0.2-4         httpuv_1.6.16         htmltools_0.5.9      
+[34] sass_0.4.10           yaml_2.3.12           crayon_1.5.3         
+[37] later_1.4.4           pillar_1.11.1         jquerylib_0.1.4      
+[40] whisker_0.4.1         tidyr_1.3.2           cachem_1.1.0         
+[43] abind_1.4-8           posterior_1.7.0       tidyselect_1.2.1     
+[46] digest_0.6.39         stringi_1.8.9         purrr_1.2.2          
+[49] ashr_2.2-69           labeling_0.4.3        rprojroot_2.1.1      
+[52] fastmap_1.2.0         grid_4.5.2            cli_3.6.6            
+[55] invgamma_1.2          magrittr_2.0.5        loo_2.10.1           
+[58] withr_3.0.3           backports_1.5.0       scales_1.4.0         
+[61] promises_1.5.0        bit64_4.8.2           rmarkdown_2.30       
+[64] httr_1.4.7            matrixStats_1.5.0     bit_4.6.0            
+[67] otel_0.2.0            gridExtra_2.3         hms_1.1.4            
+[70] evaluate_1.0.5        knitr_1.50            irlba_2.4.1          
+[73] rlang_1.3.0           Rcpp_1.1.2            mixsqp_0.3-54        
+[76] glue_1.8.1            rstudioapi_0.17.1     vroom_1.7.1          
+[79] jsonlite_2.0.0        ieugwasr_1.1.0.9000   R6_2.6.1             
+[82] fs_1.6.6              intervals_0.15.5     </code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -2431,7 +2796,7 @@ loaded via a namespace (and not attached):
 
 <!-- Adjust MathJax settings so that all math formulae are shown using
 TeX fonts only; see
-http://docs.mathjax.org/en/latest/configuration.html.  This will make
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
 the presentation more consistent at the cost of the webpage sometimes
 taking slightly longer to load. Note that this only works because the
 footer is added to webpages before the MathJax javascript. -->

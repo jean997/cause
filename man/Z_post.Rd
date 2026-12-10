@@ -4,7 +4,7 @@
 \alias{Z_post}
 \title{Posterior probability of acting through U}
 \usage{
-Z_post(X, fit, nsamps = 1000, name_post = "")
+Z_post(X, fit, nsamps = 1000)
 }
 \arguments{
 \item{X}{object of class cause_data. This need not be the same data used to compute 'fit'.}
