@@ -5,26 +5,12 @@ This R package implements the CAUSE method described in Morrison et al 2019 (Bio
 Get started with an example analysis: https://jean997.github.io/cause/ldl_cad.html
 
 
-### Important announcement for v1.1.0 and earlier
-
-We have discovered that there is an error introduced in cause elpd computations using newer versions of the loo package with cause version 1.1.0 due to a change in the order of the `loo_compare` output. 
-
-If you are new to CAUSE please use v1.2.0 or the most recent github version. We will issue a new release soon. 
-
-If you have used cause version 1.1.0 or used cause with loo version 2.3.0 or 2.3.1 please do the following steps. 
-
-1. Insall v1.2.0 or the most recent version from github. 
-2. Recompute the elpd model table using the `recompute_elpd_table` function. 
-```
-elpd_table <- recompute_elpd_table(res)
-res$elpd <- elpd_table
-```
-Here `res` is an object produced by running the cause function. You may find that the new table and the old table are the same or the sign of the z-score comparing models will flip, changing the p-value. The error only occurred in situations when the sharing model is better than the causal model. 
-
-
 ### Release Notes:
+### v1.3.0 (December 2026)
++ Added calculation of the local false sign rate for gamma in the causal model.
++ Fixed compatibility with loo v2.10.1 and later. 
 
-### Latest
+### v1.2.0335
 
 + Posterior estimation algorithm is updated which should be faster for traits on very different scales: Version `1.2.0.0331` and later.
 + The `pval_cols` option in `gwas_merge` is available as of version `1.2.0.0320`.
@@ -42,6 +28,21 @@ Here `res` is an object produced by running the cause function. You may find tha
 + elpd object no longer contains comparisons with null model.
 + Improved documentation and arguments for cause function. Added the pval_thresh argument.
 
+### Important announcement for v1.1.0 and earlier
+
+We have discovered that there is an error introduced in cause elpd computations using newer versions of the loo package with cause version 1.1.0 due to a change in the order of the `loo_compare` output. 
+
+If you are new to CAUSE please use v1.2.0 or the most recent github version. We will issue a new release soon. 
+
+If you have used cause version 1.1.0 or used cause with loo version 2.3.0 or 2.3.1 please do the following steps. 
+
+1. Insall v1.2.0 or the most recent version from github. 
+2. Recompute the elpd model table using the `recompute_elpd_table` function. 
+```
+elpd_table <- recompute_elpd_table(res)
+res$elpd <- elpd_table
+```
+Here `res` is an object produced by running the cause function. You may find that the new table and the old table are the same or the sign of the z-score comparing models will flip, changing the p-value. The error only occurred in situations when the sharing model is better than the causal model. 
 
 
 ### Installation Instructions:
